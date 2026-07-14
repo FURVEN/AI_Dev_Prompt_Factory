@@ -30,6 +30,8 @@ Profile for **Claude/Fable-style review models**: models with strong planning, j
 
 ## Templates targeting this profile
 
+- [../templates/PROJECT_INTAKE_PROMPT.md](../templates/PROJECT_INTAKE_PROMPT.md)
+- [../templates/TICKET_DECOMPOSITION_PROMPT.md](../templates/TICKET_DECOMPOSITION_PROMPT.md)
 - [../templates/CLAUDE_DESIGN_REVIEW_PROMPT.md](../templates/CLAUDE_DESIGN_REVIEW_PROMPT.md)
 - [../templates/CLAUDE_SCOPE_REDUCTION_PROMPT.md](../templates/CLAUDE_SCOPE_REDUCTION_PROMPT.md)
 - [../templates/FINAL_QA_PROMPT.md](../templates/FINAL_QA_PROMPT.md)
