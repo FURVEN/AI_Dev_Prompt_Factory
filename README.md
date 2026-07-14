@@ -38,11 +38,11 @@ See the [product roadmap](docs/ROADMAP.md) for the documentation baseline and de
 
 ## Start a project in five steps
 
-1. Copy [`PROJECT_PRESET_TEMPLATE.md`](docs/project-presets/PROJECT_PRESET_TEMPLATE.md) to a new, concrete preset. Generic presets are archetypes to copy, not ready-to-send values.
-2. Fill every project-wide value and define phase boundaries before writing tickets.
-3. Select the task template using the table in [`PROMPT_FACTORY.md`](docs/PROMPT_FACTORY.md).
-4. Fill ticket values, then verify that no placeholder remains and every file path and command is explicit.
-5. Evaluate the prompt and the model's result with the matching rubric.
+1. Run the [`PROJECT_INTAKE_PROMPT`](docs/templates/PROJECT_INTAKE_PROMPT.md) when the idea still has unresolved product decisions.
+2. Copy [`PROJECT_PRESET_TEMPLATE.md`](docs/project-presets/PROJECT_PRESET_TEMPLATE.md) to a concrete preset, or accept the reviewed intake draft. Generic presets are archetypes, not ready-to-send values.
+3. Use [`TICKET_DECOMPOSITION_PROMPT`](docs/templates/TICKET_DECOMPOSITION_PROMPT.md) to turn one approved phase into exact, one-goal tickets.
+4. Select and fill the task template using [`PROMPT_FACTORY.md`](docs/PROMPT_FACTORY.md), then verify that no placeholder remains and every path and command is explicit.
+5. Evaluate both the prompt and the model's result with the matching rubric.
 
 ## How presets and templates combine
 
@@ -52,8 +52,8 @@ Project-specific assumptions never live in a core template. Generic FastAPI, Pyt
 
 ## Standard delivery loop
 
-1. Define or review the concrete project preset.
-2. Decompose the current phase into one-goal tickets.
+1. Resolve blocking product decisions and define or review the concrete project preset.
+2. Decompose the current phase into one-goal tickets with an explicit dependency graph.
 3. Review scope and design before implementation.
 4. Send one implementation prompt.
 5. Verify narrow checks first and the full established suite last.

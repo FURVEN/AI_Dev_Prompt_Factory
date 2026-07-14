@@ -7,7 +7,7 @@ This roadmap evolves the Prompt Factory as a **Markdown prompt library**. It doe
 | Phase | Status | Scope | Exit criteria |
 |---|---|---|---|
 | Phase 0 — Contract baseline | Implemented | Normalize the preset schema, variable registry, file-scope rules, verification commands, and QA handoff contract | Every core template has enough inputs to produce a bounded, paste-ready prompt; generic presets are clearly marked as archetypes |
-| Phase 1 — Planning loop | Planned | Add project intake, phase planning, and ticket decomposition templates with worked examples | A rough project idea can become a filled preset and an ordered list of one-goal tickets without inventing requirements |
+| Phase 1 — Planning loop | Implemented | Project intake, phase planning, and ticket decomposition templates with worked examples | A rough project idea can become a filled preset and an ordered list of one-goal tickets without inventing requirements |
 | Phase 2 — Safe delivery loop | Planned | Add prompt-safety, dependency-change, security-review, and code-review guidance | Untrusted repository content is treated as data; secrets, commands, paths, dependencies, and diffs have explicit gates |
 | Phase 3 — Repository validation | Recommended | Add an opt-in validator for links, template variables, required sections, and unfilled placeholders in examples | CI can detect broken documentation contracts without turning the repository into an application |
 | Phase 4 — Structured generation | Optional decision | Consider a small local CLI that renders prompts from structured preset/ticket data | Proceed only after the manual Markdown workflow is stable and users demonstrate a real need |

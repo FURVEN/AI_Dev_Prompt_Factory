@@ -83,6 +83,8 @@ At least one of `{FILES_TO_CREATE}` and `{FILES_TO_MODIFY}` must contain a real 
 
 | Template area | Variables |
 |---|---|
+| Project intake | `{PROJECT_IDEA}`, `{INTENDED_USERS}`, `{DECISIONS_ALREADY_MADE}`, `{NON_NEGOTIABLE_CONSTRAINTS}`, `{AVAILABLE_EVIDENCE}`, `{PRESET_ARCHETYPE}` |
+| Ticket decomposition | `{PHASE_GOAL}`, `{PHASE_EXIT_CRITERIA}`, `{REPOSITORY_MAP}` |
 | Bugfix | `{ERROR_MESSAGE}`, `{FAILED_COMMAND}`, `{EXPECTED_BEHAVIOR}`, `{RECENT_CHANGES}`, `{FILES_RELATED_TO_ERROR}` |
 | Tests | `{TARGET_MODULES}`, `{TEST_PURPOSE}`, `{TEST_DATA}` |
 | Refactor | `{REFACTOR_REASON}`, `{TARGET_STRUCTURE}` |
@@ -96,6 +98,8 @@ Template-specific variable lists are authoritative for that template. “Optiona
 
 | Situation | Template | Target role |
 |---|---|---|
+| Turn a rough idea into a concrete preset | [`PROJECT_INTAKE_PROMPT.md`](templates/PROJECT_INTAKE_PROMPT.md) | Review |
+| Decompose one approved phase into tickets | [`TICKET_DECOMPOSITION_PROMPT.md`](templates/TICKET_DECOMPOSITION_PROMPT.md) | Review |
 | Implement one new feature | [`CODEX_IMPLEMENTATION_PROMPT.md`](templates/CODEX_IMPLEMENTATION_PROMPT.md) | Implementation |
 | Fix one reproducible failure | [`CODEX_BUGFIX_PROMPT.md`](templates/CODEX_BUGFIX_PROMPT.md) | Implementation |
 | Add tests without production changes | [`CODEX_TEST_PROMPT.md`](templates/CODEX_TEST_PROMPT.md) | Implementation |
@@ -114,20 +118,22 @@ Ambiguous combinations are split:
 
 ## 6. Standard workflow
 
-1. **Preset** — create or review a concrete project preset.
-2. **Plan** — define the current phase and its one-goal tickets with the review model.
-3. **Review** — check architecture, scope, risks, and missing decisions.
-4. **Implement** — send one bounded implementation prompt.
-5. **Verify** — inspect actual changed files and verification evidence; on failure create a separate bugfix ticket.
-6. **Control scope** — after a few tickets, or after any unexpected diff, run design/scope review.
-7. **Strengthen** — add focused tests or a behavior-preserving refactor only through their own tickets.
-8. **Present** — align README claims and commands with the actual result.
-9. **Finish** — run final QA, execute its ordered fix tickets one by one, and repeat until no `Needs fix` remains.
+1. **Intake** — separate facts, assumptions, and blocking decisions; define the smallest useful phase.
+2. **Preset** — create or review a concrete project preset.
+3. **Plan** — map phase exit criteria to one-goal tickets and an explicit dependency graph.
+4. **Review** — check architecture, scope, risks, and missing decisions.
+5. **Implement** — send one bounded implementation prompt.
+6. **Verify** — inspect actual changed files and verification evidence; on failure create a separate bugfix ticket.
+7. **Control scope** — after a few tickets, or after any unexpected diff, run design/scope review.
+8. **Strengthen** — add focused tests or a behavior-preserving refactor only through their own tickets.
+9. **Present** — align README claims and commands with the actual result.
+10. **Finish** — run final QA, execute its ordered fix tickets one by one, and repeat until no `Needs fix` remains.
 
 ## 7. Quality gates
 
 | Gate | Rubric | Pass condition |
 |---|---|---|
+| Intake/preset/ticket plan | [`PLANNING_RUBRIC.md`](rubrics/PLANNING_RUBRIC.md) | Facts separated from assumptions; concrete phase; exact one-goal tickets |
 | Implementation prompt/result | [`IMPLEMENTATION_RUBRIC.md`](rubrics/IMPLEMENTATION_RUBRIC.md) | Contract complete, exact diff scope, real verification, no phase creep |
 | Test prompt/result | [`TESTING_RUBRIC.md`](rubrics/TESTING_RUBRIC.md) | Normal/failure/edge coverage, deterministic and offline |
 | Scope | [`SCOPE_CONTROL_RUBRIC.md`](rubrics/SCOPE_CONTROL_RUBRIC.md) | No undeclared files, surfaces, dependencies, or future-phase work |
