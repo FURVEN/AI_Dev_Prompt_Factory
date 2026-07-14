@@ -8,11 +8,11 @@ Template for asking a review model to run a **scope reduction review**: the impl
 - A ticket list or design has quietly accumulated later-phase responsibilities.
 - You feel the project is getting bigger than the phase allows but can't name why.
 
-This is the enforcement arm of scope control: its output ends with a corrective prompt you send to the implementation model **as-is**.
+This is the enforcement arm of scope control: its output ends with a proposed corrective prompt. Validate that prompt against the implementation and safety rubrics before sending it.
 
 ## Variables
 
-`{PROJECT_NAME}` `{PROJECT_TYPE}` `{PHASE}` `{ARCHITECTURE_CONTEXT}` `{REVIEW_TARGET}` `{CONCERNS}` `{IMPLEMENTATION_MODEL}` `{TEST_COMMAND}`
+`{PROJECT_NAME}` `{PROJECT_TYPE}` `{PHASE}` `{TECH_STACK}` `{ARCHITECTURE_CONTEXT}` `{CONSTRAINTS}` `{REVIEW_TARGET}` `{CONCERNS}` `{IMPLEMENTATION_MODEL}` `{RELATED_TEST_COMMAND}` `{FULL_TEST_COMMAND}` `{DO_NOT_DO}`
 
 ---
 
@@ -28,6 +28,14 @@ defer, and to produce the corrective prompt.
 
 Phase roadmap:
 {ARCHITECTURE_CONTEXT}
+
+Approved tech stack and constraints:
+{TECH_STACK}
+
+{CONSTRAINTS}
+
+Standing prohibitions:
+{DO_NOT_DO}
 
 ## Current phase (the ONLY allowed scope)
 
@@ -64,8 +72,9 @@ report.)
 ### 5. Corrective prompt
 Write ONE complete, paste-ready prompt for {IMPLEMENTATION_MODEL} (following
 the CODEX_REFACTOR or CODEX_IMPLEMENTATION template structure, including
-Files to modify, Acceptance criteria, Test command: {TEST_COMMAND},
-Do not do, Final response format) that removes/isolates everything in
+exact Files to create/modify, Acceptance criteria, related verification:
+{RELATED_TEST_COMMAND}, full suite: {FULL_TEST_COMMAND}, Non-goals, Do not do,
+Final response format) that removes/isolates everything in
 section 2 and shrinks section 3 — and does nothing else. No unfilled
 variables.
 ```

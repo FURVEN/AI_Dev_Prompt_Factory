@@ -2,6 +2,8 @@
 
 Project preset for a **generic FastAPI backend service**. Copy this file per project and fill in the blanks; project-specific assumptions belong here, not in core templates.
 
+> **Archetype only.** Do not use this file directly in a generated prompt. Copy it, replace every sentinel, and add concrete phase exit criteria.
+
 ## Variable values
 
 | Variable | Value |
@@ -11,7 +13,9 @@ Project preset for a **generic FastAPI backend service**. Copy this file per pro
 | `{IMPLEMENTATION_MODEL}` | Codex (or equivalent coding model) |
 | `{REVIEW_MODEL}` | Claude Fable / Claude Code |
 | `{TECH_STACK}` | Python, FastAPI, Pydantic, pytest, httpx. Add DB/ORM (e.g. SQLAlchemy + Alembic) only when the roadmap phase requires it. |
-| `{TEST_COMMAND}` | `pytest -v` |
+| `{RELATED_TEST_COMMAND}` | `pytest {exact_test_path} -v` |
+| `{FULL_TEST_COMMAND}` | `pytest -v` |
+| `{DOCS_VALIDATION_COMMAND}` | Manual review unless the concrete project defines a trusted command |
 
 ## Suggested phase roadmap
 
@@ -27,6 +31,15 @@ Project preset for a **generic FastAPI backend service**. Copy this file per pro
 - Pydantic models define request/response and domain schemas.
 - External dependencies (DB, third-party APIs) sit behind swappable interfaces so Phase 0 can run on mocks/in-memory implementations.
 - The app must start and its health endpoint respond without secrets present.
+
+## `{CONSTRAINTS}`
+
+```text
+- Bind local prototypes to loopback by default; public exposure is a later deployment decision.
+- Keep local startup and the full test suite offline and secret-free unless the current phase explicitly approves an integration.
+- New dependencies require a separate, reviewed dependency decision.
+- Do not enable debug mode or permissive cross-origin access outside an explicitly scoped local-development setting.
+```
 
 ## `{DO_NOT_DO}` — standing prohibitions (adjust per project)
 

@@ -4,7 +4,7 @@ Profile for **any other capable LLM** used with this factory — a coding model 
 
 ## Role in the factory
 
-Fallback `{TARGET_MODEL}`. The factory's templates are model-agnostic: any model that can follow structured instructions and run (or reason about) a test command can execute them. Use this profile when adopting a new or unknown model.
+Fallback model profile. The factory's templates are model-agnostic, but an implementation result may claim verification only when the selected agent can actually run the trusted commands. A text-only model may draft or review a prompt; it must not fabricate execution output.
 
 ## Safe default assumptions
 
@@ -12,7 +12,7 @@ Until observed otherwise, assume an unknown model:
 
 - follows explicit structure well, but **fills gaps with invention** — so leave no gaps: no empty file lists, no "use your judgment" scope.
 - expands scope when helpful behavior is not explicitly bounded — so `{DO_NOT_DO}` and `{NON_GOALS}` are mandatory, not optional.
-- reports optimistically — so require pasted command output, not claims.
+- reports optimistically — so require exit codes and redacted command output from an execution-capable agent, not claims.
 - handles one bounded task better than a multi-goal task — so tickets stay small regardless of model capability.
 
 ## Adoption checklist for a new model
@@ -26,5 +26,5 @@ Until observed otherwise, assume an unknown model:
 ## Hard rules regardless of model
 
 - Never ask any model to build the entire product at once.
-- Never send a prompt with unfilled `{VARIABLES}`.
+- Never send a prompt with unfilled `{VARIABLES}` or generic preset sentinels.
 - Never accept scope expansion because the extra work "looks good" — correct it via [../templates/CLAUDE_SCOPE_REDUCTION_PROMPT.md](../templates/CLAUDE_SCOPE_REDUCTION_PROMPT.md).

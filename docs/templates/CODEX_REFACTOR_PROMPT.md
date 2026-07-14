@@ -1,26 +1,22 @@
 # CODEX_REFACTOR_PROMPT.md
 
-Template for asking an implementation model to perform a **structure-only refactor** with zero behavior change.
+Template for a **structure-only refactor with zero intended behavior change**.
 
 ## When to use
 
-Only when one of these holds:
-
-- A file has grown to hold multiple responsibilities.
-- Module/layer responsibilities have blurred (logic living in the wrong module).
-- Later-phase responsibilities leaked into current-phase code and must be removed or isolated.
-- Duplication has accumulated.
-
-To change behavior, use [CODEX_IMPLEMENTATION_PROMPT.md](./CODEX_IMPLEMENTATION_PROMPT.md) instead.
+- A named file has multiple responsibilities, layers have blurred, duplication is concrete, or later-phase code must be removed/isolated.
+- Use an implementation or bugfix ticket for behavior changes.
+- The complete suite must be green before refactoring.
 
 ## Preconditions
 
-- The full test suite passes **before** refactoring. If it's red, BUGFIX first.
-- The refactor scope is a named file list. Never "clean up the whole codebase".
+- Declare every source, destination, import, test-import, and documentation path. There are no implicit file-list exceptions.
+- If the pre-refactor suite is red, stop and create a bugfix ticket.
+- State the observable behavior that must remain invariant.
 
 ## Variables
 
-`{TICKET_ID}` `{PHASE}` `{PROJECT_NAME}` `{REFACTOR_REASON}` `{FILES_TO_MODIFY}` `{TARGET_STRUCTURE}` `{ARCHITECTURE_CONTEXT}` `{TEST_COMMAND}` `{DO_NOT_DO}`
+`{TICKET_ID}` `{PHASE}` `{GOAL}` `{PROJECT_NAME}` `{REFACTOR_REASON}` `{FILES_TO_CREATE}` `{FILES_TO_MODIFY}` `{TARGET_STRUCTURE}` `{ARCHITECTURE_CONTEXT}` `{ACCEPTANCE_CRITERIA}` `{RELATED_TEST_COMMAND}` `{FULL_TEST_COMMAND}` `{NON_GOALS}` `{DO_NOT_DO}` `{FINAL_RESPONSE_FORMAT}`
 
 ---
 
@@ -39,67 +35,99 @@ To change behavior, use [CODEX_IMPLEMENTATION_PROMPT.md](./CODEX_IMPLEMENTATION_
 
 ## Goal
 
-Refactor structure only. Improve the organization described below with ZERO
-behavior change. Every test that passes now must pass after, unchanged.
+{GOAL}
+
+This is a structure-only change. Preserve all observable behavior.
 
 ## Why this refactor is needed
 
 {REFACTOR_REASON}
 
-## Files in scope
+## Files to create
+
+{FILES_TO_CREATE}
+
+## Files to modify, move, or delete
 
 {FILES_TO_MODIFY}
 
-Do not touch files outside this list except to update imports.
+This list includes every import, test import, fixture, and documentation change.
+All paths must be repository-relative and stay inside the workspace. Do not touch
+an undeclared file; stop and report a missing path instead.
 
 ## Target structure
 
 {TARGET_STRUCTURE}
 
-(Describe the desired end state: which class/function lives in which file,
-what each module is responsible for after the refactor.)
-
 Architecture context to preserve:
+
 {ARCHITECTURE_CONTEXT}
 
 ## Rules
 
-1. No behavior change. Do not fix bugs, add features, or "improve" logic —
-   even if you spot problems. Report them in your final response instead.
-2. Run the full test suite BEFORE refactoring and confirm it passes. If it
-   does not, stop and report — never refactor on a red suite.
-3. Run the full test suite AFTER refactoring: {TEST_COMMAND}
-   All tests must pass without modifying test assertions. Updating test
-   imports/paths to follow moved code is allowed.
-4. Minimize public API changes. Keep function signatures, class names, and
-   entry points stable where possible. List every public API change you
-   could not avoid.
-5. If the refactor makes existing documentation inaccurate (structure, paths,
-   run commands), update that documentation in the same change.
+1. Run the full suite before editing. If it fails, stop.
+2. Change structure only. Do not fix defects, alter output, add features, rename
+   public APIs, or add future-facing abstractions.
+3. Keep function signatures, class names, entry points, serialized formats, and
+   externally observable errors stable unless the target structure explicitly
+   declares an approved compatibility-preserving move.
+4. Update imports and documentation only when their paths are listed above.
+5. Run focused verification, then the full suite after the change. Do not weaken
+   assertions to make the refactor pass.
+
+## Acceptance criteria
+
+{ACCEPTANCE_CRITERIA}
+
+## Verification commands
+
+Pre-refactor full suite:
+
+{FULL_TEST_COMMAND}
+
+Post-refactor focused verification:
+
+{RELATED_TEST_COMMAND}
+
+Post-refactor full suite:
+
+{FULL_TEST_COMMAND}
+
+Include exit codes and redacted output for all runs.
+
+## Non-goals
+
+{NON_GOALS}
 
 ## Do not do
 
-- Do not add new dependencies.
-- Do not add features "while restructuring for the future".
+- Do not add dependencies.
+- Do not add features, fixes, or “future-proofing.”
+- Do not modify test assertions except for a predeclared import/path update.
 
 {DO_NOT_DO}
 
 ## Final response format
 
-1. Changed files (moved / split / deleted, with old → new mapping)
-2. Summary of the structural change
-3. Public API changes (ideally: "none")
-4. Test results before and after (paste output)
-5. Problems noticed but deliberately NOT fixed (for separate tickets)
-6. Documentation updated? (yes/no + what changed)
+{FINAL_RESPONSE_FORMAT}
+
+(Default:
+1. Changed files, including old → new mapping
+2. Structural summary
+3. Observable behavior and public API changes (expected: none)
+4. Acceptance criteria status
+5. Test results before and after, with exit codes and redacted output
+6. Problems deliberately not fixed
+7. Documentation alignment)
 ```
 
 ---
 
 ## Result review checklist
 
-- [ ] Tests pass before and after, with no assertion changes
-- [ ] No behavior change or bugfix smuggled in
-- [ ] Public API changes, if any, are listed
-- [ ] Docs still match the actual structure
-- [ ] If the goal was isolating later-phase code, it is actually removed/isolated
+- [ ] The full suite passed before and after
+- [ ] Every changed path was declared
+- [ ] No assertion, behavior, public API, or dependency changed unintentionally
+- [ ] The target structure is reached without speculative abstraction
+- [ ] Documentation still matches the actual structure
+- [ ] Discovered defects or enhancements are reported for separate tickets

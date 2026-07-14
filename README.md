@@ -1,65 +1,78 @@
 # AI Development Prompt Factory
 
-A reusable prompt-generation system for AI-assisted software development.
+A reusable Markdown system for turning rough software ideas into small, bounded, testable prompts for coding agents.
 
-This repository is **not an application**. It is a library of Markdown prompt templates, model profiles, project presets, and review rubrics that turn rough project ideas into small, bounded, testable implementation prompts for coding models such as Codex and Claude Code.
+This repository is **not an application or an example-project implementation**. Its product is a library of prompt templates, model profiles, project presets, review rubrics, and filled examples. The manual workflow is intentional: select a template, fill it from a reviewed preset and ticket, validate it, then paste it into the target model.
 
 ## Why this exists
 
-Coding models produce their best work when given small tickets with explicit scope, files, acceptance criteria, and prohibitions — and their worst work when asked to "build the app". Writing that kind of disciplined prompt by hand, every time, is the bottleneck.
+Coding models produce their best work when given small tickets with explicit scope, files, acceptance criteria, and prohibitions — and their worst work when asked to "build the app". Writing that disciplined prompt by hand every time is the bottleneck.
 
-This factory removes the bottleneck by capturing strong development-instruction patterns once — decomposition rules, scope-control rules, testing expectations, bugfix discipline, review criteria, QA checklists — and reusing them across every project.
+This factory captures reusable instruction patterns: decomposition, phase and file boundaries, testing discipline, bugfix isolation, review criteria, QA loops, and honest Implemented/Planned labeling. It does **not** claim to transfer one model's intelligence into another.
 
-It does **not** claim to transfer one model's intelligence into another. It captures *instruction patterns* that make any capable coding model perform better.
+## Model roles
 
-## How the two model roles work
-
-| Role | Typical models | Used for |
+| Role | Typical model class | Used for |
 |---|---|---|
-| **Review model** | Claude Fable / Claude Code | decomposition, architecture review, scope reduction, risk identification, final QA, generating the next implementation prompt |
-| **Implementation model** | Codex-style coding models | implementing one ticket, fixing one bug, adding tests, refactoring, polishing docs |
+| **Review model** | Planning/review-oriented model or agent | decomposition, architecture review, scope reduction, risk identification, final QA, and drafting the next ticket prompt |
+| **Implementation model** | Repository-capable coding model or agent | implementing one ticket, fixing one bug, adding tests, refactoring, and polishing documentation |
 
-The review model plans and inspects; the implementation model executes one bounded ticket at a time. Every review prompt ends by producing the next paste-ready implementation prompt, so the loop never stalls.
+The review model plans and inspects; the implementation model executes one bounded ticket at a time. Model names are project preset values, not assumptions embedded in core templates.
 
 ## Repository layout
 
-```
+```text
 CLAUDE.md                     Rules for AI assistants working on this repo
-README.md                     This file
+README.md                     Product overview and quick start
 docs/
-  PROMPT_FACTORY.md           Operating manual: variables, workflow, template selection
+  PROMPT_FACTORY.md           Operating manual and variable contract
+  ROADMAP.md                  Implemented and recommended product phases
   templates/                  Core project-agnostic prompt templates
   model-profiles/             How to prompt each class of model
-  project-presets/            Project-specific values (the ONLY place for them)
-  rubrics/                    Criteria for judging prompts and model output
+  project-presets/            Project-specific values and archetypes
+  rubrics/                    Criteria for prompts and model output
   examples/                   Fully filled-in example prompts
 ```
 
-## How project presets work
+See the [product roadmap](docs/ROADMAP.md) for the documentation baseline and deliberately deferred tooling phases.
 
-Core templates contain variables like `{PROJECT_NAME}`, `{TECH_STACK}`, `{DO_NOT_DO}`, `{TEST_COMMAND}`. A **preset** in `docs/project-presets/` supplies the values for one project: its phase roadmap, standing prohibitions, architecture context, and default test command.
+## Start a project in five steps
 
-To generate a prompt: pick a template, fill the project-wide variables from the preset, fill the ticket-specific variables by hand (or ask the review model to fill them), and paste the result into the implementation model. Project-specific assumptions never live in templates — only in presets.
+1. Copy [`PROJECT_PRESET_TEMPLATE.md`](docs/project-presets/PROJECT_PRESET_TEMPLATE.md) to a new, concrete preset. Generic presets are archetypes to copy, not ready-to-send values.
+2. Fill every project-wide value and define phase boundaries before writing tickets.
+3. Select the task template using the table in [`PROMPT_FACTORY.md`](docs/PROMPT_FACTORY.md).
+4. Fill ticket values, then verify that no placeholder remains and every file path and command is explicit.
+5. Evaluate the prompt and the model's result with the matching rubric.
 
-## How to use the templates
+## How presets and templates combine
 
-1. Open the template that matches the task (see the selection table in `docs/PROMPT_FACTORY.md`).
-2. Copy the fenced template block.
-3. Replace every `{VARIABLE}` — project-wide values come from the preset, ticket values from your ticket definition. A prompt with unfilled variables is not sent.
-4. Paste into the target model.
-5. Check the result against the matching rubric in `docs/rubrics/`.
+Core templates contain variables such as `{PROJECT_NAME}`, `{TECH_STACK}`, `{DO_NOT_DO}`, and `{FULL_TEST_COMMAND}`. A **concrete preset** supplies stable project values: phase roadmap, architecture, constraints, risks, prohibitions, and trusted verification commands. A ticket supplies the one-off goal, exact files, instructions, and acceptance criteria.
 
-## Example workflow
+Project-specific assumptions never live in a core template. Generic FastAPI, Python automation, and RPA files are authoring archetypes; copy and concretize one before use. A final prompt with an archetype sentinel or unfilled `{VARIABLE}` is invalid.
 
-1. **Define a project preset** — create `docs/project-presets/{PROJECT_NAME}.md` with the roadmap, tech stack, standing prohibitions, and test command.
-2. **Generate a ticket** — with the review model, break the next goal into one-goal tickets.
-3. **Ask the review model to review scope** — `CLAUDE_DESIGN_REVIEW_PROMPT.md` or `CLAUDE_SCOPE_REDUCTION_PROMPT.md`.
-4. **Ask the implementation model to implement** — `CODEX_IMPLEMENTATION_PROMPT.md`, one ticket at a time.
-5. **Ask the implementation model to test** — `CODEX_TEST_PROMPT.md` (production code untouched).
-6. **Ask the review model to perform QA** — `FINAL_QA_PROMPT.md`, repeating fix → QA until clean.
+## Standard delivery loop
 
-Bugs found along the way go through `CODEX_BUGFIX_PROMPT.md` (root cause first, minimal fix, no features). Structural cleanup goes through `CODEX_REFACTOR_PROMPT.md` (zero behavior change).
+1. Define or review the concrete project preset.
+2. Decompose the current phase into one-goal tickets.
+3. Review scope and design before implementation.
+4. Send one implementation prompt.
+5. Verify narrow checks first and the full established suite last.
+6. Use a separate bugfix, test, or refactor ticket when needed.
+7. Run final QA; split independent fixes into separate tickets; repeat QA until clean.
+
+Bugs use [`CODEX_BUGFIX_PROMPT.md`](docs/templates/CODEX_BUGFIX_PROMPT.md). Structural cleanup uses [`CODEX_REFACTOR_PROMPT.md`](docs/templates/CODEX_REFACTOR_PROMPT.md) with zero behavior change. Documentation claims are checked with [`README_POLISH_PROMPT.md`](docs/templates/README_POLISH_PROMPT.md).
+
+## Completion rules
+
+- One prompt = one ticket = one goal.
+- At least one of the create/modify file lists contains exact repository-relative paths; the other may explicitly say `(none)`.
+- No path may escape the intended workspace, and no undeclared file change is accepted.
+- Narrow verification runs first; the full established suite runs last.
+- Generated review output is validated before it becomes an execution prompt.
+- A phase closes only after the matching rubric and final QA have no unresolved `Needs fix` items.
 
 ## Supported project types
 
-The templates are deliberately project-agnostic and are exercised by presets for: Python automation tools, FastAPI backends, AI API wrappers, RPA-adjacent automation, portfolio MVPs, private beta services, and internal tools. Adding a new project type means adding one preset file — never editing a core template.
+The library includes authoring archetypes for Python automation, FastAPI backends, RPA-adjacent automation, and private beta services, plus a concrete AI Receipt-to-Voucher example. Adding a new project means copying the canonical preset template or a close archetype and filling a new preset — never overfitting a core template.
+
+The example projects remain documentation. If one is implemented, create or select its own application repository and use the generated tickets there.

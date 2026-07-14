@@ -38,8 +38,8 @@ Judge against the project's actual scale and phase — a prototype is not held t
 - Every checklist item has a verdict: **Pass / Needs fix / Risk** — none skipped.
 - Each "Needs fix" names the location and the concrete fix.
 - Each "Risk" states when it must be addressed (which phase/milestone).
-- The final fix prompt covers all "Needs fix" items, adds nothing else, and is paste-ready.
+- Independent "Needs fix" items become separate one-goal tickets. The first ticket's prompt is paste-ready and covers only its shared root cause.
 
 ## C. Cycle rule
 
-QA → fix → **re-run QA**. The milestone is reached only when a full QA pass returns no "Needs fix" items. "Risk" items may remain if each has an owner-acknowledged address-by point.
+QA → one-goal fix ticket(s) → **re-run QA**. The milestone is reached only when a full QA pass returns no "Needs fix" items. "Risk" items may remain if each has an owner-acknowledged address-by point.

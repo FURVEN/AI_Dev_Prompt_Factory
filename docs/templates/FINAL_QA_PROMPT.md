@@ -5,13 +5,13 @@ Template for asking a review model to perform the **final QA review** before a m
 ## When to use
 
 - All tickets for the phase are closed and the test suite passes. If it's red, BUGFIX first.
-- The QA output's "final fix prompt" must be complete; after fixes are applied, **re-run this QA**. QA → fix → QA is one cycle; repeat until clean.
+- The QA output splits independent findings into one-goal fix tickets and provides a complete prompt for the first; after each fix batch, **re-run this QA**. QA → fix → QA is one cycle; repeat until clean.
 
 ## Variables
 
-`{PROJECT_NAME}` `{PROJECT_TYPE}` `{PHASE}` `{QA_TARGET}` `{QA_CHECKLIST}` `{CONSTRAINTS}` `{IMPLEMENTATION_MODEL}` `{TEST_COMMAND}`
+`{PROJECT_NAME}` `{PROJECT_TYPE}` `{PHASE}` `{TECH_STACK}` `{QA_TARGET}` `{QA_CHECKLIST}` `{CONSTRAINTS}` `{IMPLEMENTATION_MODEL}` `{RELATED_TEST_COMMAND}` `{FULL_TEST_COMMAND}` `{DO_NOT_DO}`
 
-`{QA_TARGET}`: file tree, README, test output, run logs — or repository access. `{QA_CHECKLIST}`: the phase-appropriate checklist, built from the project preset plus [../rubrics/FINAL_QA_RUBRIC.md](../rubrics/FINAL_QA_RUBRIC.md).
+`{QA_TARGET}`: file tree, README, redacted test output, run logs — or repository access. `{QA_CHECKLIST}`: the phase-appropriate checklist, built from the project preset plus [../rubrics/FINAL_QA_RUBRIC.md](../rubrics/FINAL_QA_RUBRIC.md).
 
 ---
 
@@ -26,6 +26,12 @@ enterprise-production standards — but do not let overstatement pass.
 
 Standing constraints:
 {CONSTRAINTS}
+
+Approved tech stack:
+{TECH_STACK}
+
+Standing prohibitions:
+{DO_NOT_DO}
 
 ## Phase under review
 
@@ -67,12 +73,15 @@ Items that fail but are fixable now. For each: what is wrong, where
 Items acceptable for now but carrying risk for the next phase or for
 credibility. State the risk and when it must be addressed.
 
-### Final fix prompt
-Write ONE complete, paste-ready prompt for {IMPLEMENTATION_MODEL} (following
-the project's implementation/bugfix template structure, including Files to
-modify, Acceptance criteria, Test command: {TEST_COMMAND}, Do not do, Final
-response format) that fixes ALL items under "Needs fix" and nothing else.
-If nothing needs fixing, state "QA clean — no fix prompt needed."
+### Fix ticket plan
+Group "Needs fix" items only when they share one root cause and one goal. Write
+an ordered list of one-goal tickets. For the first ticket only, include ONE
+complete, paste-ready prompt for {IMPLEMENTATION_MODEL} following the relevant
+implementation/bugfix template: exact Files to create/modify, Acceptance
+criteria, related verification: {RELATED_TEST_COMMAND}, full suite:
+{FULL_TEST_COMMAND}, Non-goals, Do not do, and Final response format. List later
+independent tickets by ID, goal, and dependency without combining them. If
+nothing needs fixing, state "QA clean — no fix ticket needed."
 ```
 
 ---
@@ -81,5 +90,6 @@ If nothing needs fixing, state "QA clean — no fix prompt needed."
 
 - [ ] Every checklist item received a Pass / Needs fix / Risk verdict — none skipped
 - [ ] Each "Needs fix" item has a location and a concrete fix
-- [ ] The final fix prompt covers only "Needs fix" items and adds no features
+- [ ] Independent findings are split into one-goal fix tickets
+- [ ] The first complete fix prompt covers one root cause and adds no features
 - [ ] After fixes, this QA was re-run — repeat until the verdict is clean

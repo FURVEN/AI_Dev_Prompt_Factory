@@ -1,75 +1,98 @@
 # README_POLISH_EXAMPLE.md
 
-A fully filled-in example of [../templates/README_POLISH_PROMPT.md](../templates/README_POLISH_PROMPT.md) using the [AI_RECEIPT_TO_VOUCHER](../project-presets/AI_RECEIPT_TO_VOUCHER.md) preset.
+A filled example of [`README_POLISH_PROMPT.md`](../templates/README_POLISH_PROMPT.md) using the [`AI_RECEIPT_TO_VOUCHER`](../project-presets/AI_RECEIPT_TO_VOUCHER.md) preset.
 
-The transferable pattern: the prompt hands the model the *actual* current state and *actual* run commands, requires an Implemented/Planned boundary in every section, and asks for a list of claims deliberately not made — an overstatement guard that works for any project.
+The prompt supplies the verified state and commands, constrains the exact file, and requires an explicit list of claims deliberately not made.
 
 ```markdown
 # README Polish Prompt
 
+## Ticket ID
+
+T0-D01
+
 ## Project / phase
 
-AI Receipt-to-Voucher Automation (portfolio-oriented FastAPI service) — Phase 0: Local Prototype, aiming for a later private beta
+AI Receipt-to-Voucher Automation (portfolio-oriented FastAPI service) — Phase 0: Local Prototype
 
 ## Goal
 
-Rewrite README.md so it accurately presents AI Receipt-to-Voucher Automation as an AI Automation portfolio project with a working mock-based local prototype, without overstating what is implemented.
+Align README.md with the verified mock-based local prototype without overstating planned capabilities.
 
-## Current actual state of the project
+## Verified current state
 
-- FastAPI app with health endpoint, receipt input flow, voucher draft output, Excel export — all mock-based.
-- MockExtractor implemented; account_recommender, amount_validator, voucher_generator, excel_exporter implemented; job/storage/usage services are local stubs.
-- pytest suite passes offline; no API keys used anywhere.
-- No auth, no database, no real OCR/LLM, no ERP integration.
+- FastAPI app with health, documented receipt input, voucher draft output, and Excel export.
+- MockExtractor, account recommendation, amount validation, voucher generation, and Excel export are implemented.
+- Job, local-storage, and usage components are explicitly local prototype adapters.
+- The offline pytest suite passes without API keys.
+- Auth, database, object storage, real OCR/LLM, deployment, and ERP integration are not implemented.
 
-(The README must not claim more than this.)
+Treat this as the maximum claim set. If repository evidence disagrees, make the smaller claim and report the mismatch.
 
-## Actual run commands
+## Verified run and test commands
 
-- python -m venv .venv && .venv\Scripts\activate
-- pip install -r requirements.txt
-- uvicorn app.main:app --reload
-- pytest -v
+- `python -m venv .venv`
+- Windows activation: `.venv\Scripts\Activate.ps1`
+- `python -m pip install -r requirements.txt`
+- `uvicorn app.main:app --host 127.0.0.1 --reload`
+- `pytest -v`
 
-(The README's instructions must match these exactly.)
+## Files to create
 
-## Files to create or modify
+(none)
 
-- README.md only. Do not change any code, tests, or config files.
+## Files to modify
 
-## Key messages the README must convey
+- README.md
 
-- The author extends RPA experience into AI Automation.
-- The system structures OCR-style text into business data (receipt → structured fields).
-- It generates voucher drafts and exports Excel closing files.
-- It runs fully locally with a MockExtractor, no API keys required.
-- The architecture can extend into a Private Beta service (auth/DB/storage are designed-for, not built).
-- Roadmap: real OCR/LLM integration (Phase 2), RPA/ERP integration (Phase 3).
+Do not change code, tests, configuration, generated artifacts, or any other documentation file.
+
+## Key messages
+
+- The author extends RPA experience into AI automation.
+- The current local system turns mock OCR-style receipt input into structured fields, voucher drafts, and Excel output.
+- MockExtractor keeps the prototype runnable without keys and is the planned swap point for later OCR/LLM work.
+- Private beta, real OCR/LLM, and ERP/RPA integration are roadmap phases, not current features.
 
 ## Required structure
 
-1. Project title + one-line pitch
-2. What it does today — clearly labeled "Implemented (mock-based)"
-3. Architecture overview (service layer, where MockExtractor is swapped later)
-4. How to run locally (matching the actual commands above)
-5. Roadmap by Phase (0 / 1 / 2 / 3) — clearly labeled "Planned"
-6. What this project demonstrates (portfolio framing: RPA → AI Automation)
+1. Title and one-line pitch
+2. Implemented today (explicitly mock-based)
+3. Current architecture
+4. Verified local setup, run, and test commands
+5. Planned roadmap by Phase 1/2/3
+6. Limitations and what the project demonstrates
+
+## Acceptance criteria
+
+- Every capability is either verified current behavior or labeled Planned.
+- Setup, run, and test commands exactly match the verified commands above.
+- Real OCR/LLM, tax validation, production storage, beta users, and ERP/SAP are never described as implemented.
+- The first screenful communicates the RPA-to-AI-automation story and the mock boundary.
+- Only README.md changes.
+
+## Documentation validation
+
+Manual review — confirm headings, relative links, commands, and every Implemented/Planned claim against repository evidence; no automated docs command exists.
+
+## Non-goals
+
+- Changing application behavior, dependencies, tests, configuration, or roadmap scope.
+- Adding screenshots, metrics, architecture diagrams, or deployment instructions.
 
 ## Do not do
 
-- Do not claim real OCR is implemented. Extraction is mock-based today.
-- Do not claim ERP/SAP integration exists. It is a roadmap item only.
-- Do not present this as a tax validation service or imply tax-law compliance.
-- Do not invent features, screenshots, metrics, benchmarks, or user numbers.
-- Do not blur the Implemented / Planned boundary in any section.
-- Do not change any file other than README.md.
+- Do not present the project as tax advice or tax-law validation.
+- Do not invent users, accuracy, benchmarks, screenshots, or production claims.
+- Do not blur mock extraction with real OCR/LLM.
 
 ## Final response format
 
 1. Changed files
-2. Summary of changes
-3. Claims you deliberately did NOT make (overstatement guard)
-4. Any mismatch between README and actual code that editing README alone
-   could not resolve
-5. Next recommended ticket
+2. Summary
+3. Acceptance criteria status
+4. Manual documentation validation result
+5. Claims deliberately not made
+6. Repository/documentation mismatches not fixed
+7. Next recommended one-goal ticket
 ```

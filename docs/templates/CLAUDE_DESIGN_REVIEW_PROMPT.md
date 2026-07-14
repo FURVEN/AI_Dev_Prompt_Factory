@@ -15,7 +15,7 @@ Template for asking a review model (`{REVIEW_MODEL}`, e.g. Claude Fable / Claude
 
 ## Variables
 
-`{PROJECT_NAME}` `{PROJECT_TYPE}` `{PHASE}` `{ARCHITECTURE_CONTEXT}` `{KNOWN_RISKS}` `{CONSTRAINTS}` `{REVIEW_TARGET}` `{CONCERNS}` `{IMPLEMENTATION_MODEL}`
+`{PROJECT_NAME}` `{PROJECT_TYPE}` `{PHASE}` `{TECH_STACK}` `{ARCHITECTURE_CONTEXT}` `{KNOWN_RISKS}` `{CONSTRAINTS}` `{REVIEW_TARGET}` `{CONCERNS}` `{IMPLEMENTATION_MODEL}` `{FULL_TEST_COMMAND}` `{DO_NOT_DO}`
 
 `{REVIEW_TARGET}`: what to review, pasted in. `{CONCERNS}`: optional human worries.
 
@@ -28,6 +28,9 @@ Template for asking a review model (`{REVIEW_MODEL}`, e.g. Claude Fable / Claude
 
 You are reviewing the design/implementation of {PROJECT_NAME}, a {PROJECT_TYPE}.
 
+Approved tech stack:
+{TECH_STACK}
+
 Phase roadmap and scale expectations:
 {ARCHITECTURE_CONTEXT}
 
@@ -36,6 +39,9 @@ Standing constraints:
 
 Known risks to weigh:
 {KNOWN_RISKS}
+
+Standing prohibitions:
+{DO_NOT_DO}
 
 ## Current phase
 
@@ -91,9 +97,11 @@ Remaining risks, each with likelihood, impact, and when it must be addressed.
 Write ONE complete, paste-ready implementation prompt (following the
 CODEX_IMPLEMENTATION or CODEX_REFACTOR template structure: Ticket ID, Phase,
 Goal, Context, Files to create/modify, Detailed instructions, Acceptance
-criteria, Test command, Non-goals, Do not do, Final response format) that
-executes the highest-priority action from sections 2–4. Do not summarize —
-write the full prompt with no unfilled variables.
+criteria, related verification, full suite: {FULL_TEST_COMMAND}, Non-goals,
+Do not do, Final response format) that executes the highest-priority single
+action from sections 2–4. If several actions are independent, choose only the
+first and list the rest under Defer. Do not summarize — write the full prompt
+with no unfilled variables.
 ```
 
 ---

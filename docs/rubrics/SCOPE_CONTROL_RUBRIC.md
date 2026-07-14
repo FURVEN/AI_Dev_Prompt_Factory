@@ -32,7 +32,7 @@ Criteria for detecting and correcting scope creep — the failure mode this fact
 
 1. Do **not** accept out-of-scope work because it looks useful. Accepted creep becomes the new baseline.
 2. Run [../templates/CLAUDE_SCOPE_REDUCTION_PROMPT.md](../templates/CLAUDE_SCOPE_REDUCTION_PROMPT.md) with the concrete artifact pasted in.
-3. Send its corrective prompt to the implementation model as-is.
+3. Validate the proposed corrective prompt against the implementation and safety rubrics, then send the approved version.
 4. Re-check the result against section B.
 5. If the same creep recurs, add a standing prohibition to the project preset's `{DO_NOT_DO}` so every future prompt forbids it explicitly.
 

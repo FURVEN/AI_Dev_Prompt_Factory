@@ -10,16 +10,18 @@ Criteria for judging test prompts and delivered tests.
 - Requires all three case categories: normal, failure, edge.
 - Forbids production-code changes, changes to existing tests, and new dependencies.
 - Requires offline execution: no real API calls, no network, no secrets.
+- Declares exact test/fixture files and separate related/full verification commands.
 
 ## B. Judging delivered tests
 
 | Check | Pass condition |
 |---|---|
 | Production untouched | Diff outside the test directories is empty |
+| File discipline | Every changed test/fixture path was declared before execution |
 | Category coverage | At least one normal, one failure, one edge test per target module |
 | Failure assertions | Failure tests assert error type/message or specific failure result — not just "raises" |
 | Determinism | Fixed fixtures; repeated runs give identical results |
-| Offline | Suite passes with no network and no API keys |
+| Offline | Related and full suites pass with no network, secrets, or sensitive fixture data |
 | Bug protocol | Bugs found are reported (expected-failure marked) — not silently fixed |
 | Meaningfulness | Each test guarantees a stated behavior; no assertion-free or tautological tests padding the count |
 

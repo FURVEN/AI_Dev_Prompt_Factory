@@ -1,10 +1,10 @@
 # T0_PROJECT_SCAFFOLD_EXAMPLE.md
 
-A fully filled-in example of [../templates/CODEX_IMPLEMENTATION_PROMPT.md](../templates/CODEX_IMPLEMENTATION_PROMPT.md) using the [AI_RECEIPT_TO_VOUCHER](../project-presets/AI_RECEIPT_TO_VOUCHER.md) preset.
+A filled example of [`CODEX_IMPLEMENTATION_PROMPT.md`](../templates/CODEX_IMPLEMENTATION_PROMPT.md) using the [`AI_RECEIPT_TO_VOUCHER`](../project-presets/AI_RECEIPT_TO_VOUCHER.md) preset.
 
-The project-specific content below (receipts, vouchers, MockExtractor, service names) comes entirely from the preset — the template itself is project-agnostic.
+The ticket deliberately creates only a runnable health-check scaffold. Service modules and the MockExtractor are separate tickets so “one prompt = one goal” remains credible.
 
-> Note: a scaffold prompt is sent only when the user has explicitly decided to start scaffolding. Never before.
+> A scaffold prompt is sent only after a human explicitly decides to create the application in its own repository.
 
 ```markdown
 # Implementation Prompt
@@ -21,102 +21,93 @@ Anything belonging to a later phase is out of scope for this ticket.
 
 ## Goal
 
-Create the minimal project scaffold for the "AI Receipt-to-Voucher Automation" local prototype: a FastAPI app skeleton with a service layer, a MockExtractor, and a health endpoint, runnable locally without any API keys.
+Create a minimal FastAPI health-check scaffold that starts locally without secrets.
 
 ## Context
 
-Project: AI Receipt-to-Voucher Automation — a portfolio-oriented FastAPI service that converts receipt/tax-invoice data into structured voucher drafts and Excel closing outputs.
-Tech stack: Python, FastAPI, Pydantic, pytest, httpx, openpyxl.
+Project: AI Receipt-to-Voucher Automation — a portfolio-oriented FastAPI service.
+Tech stack: Python, FastAPI, Pydantic, pytest, and httpx. No OCR/LLM SDK.
 
 Architecture context:
-Service-layer architecture. The service layer will later grow these modules: extractor, account_recommender, amount_validator, voucher_generator, excel_exporter, job_service, storage_service, usage_service. In this ticket, only create extractor.py (MockExtractor) and empty-but-importable stubs for the rest.
+Keep route handlers thin. Business services will be added in later Phase 0 tickets; this ticket establishes only the application entry point and health check.
+
+Standing constraints:
+- Bind local development to loopback by default.
+- Startup and tests must work without `.env`, API keys, network, database, or object storage.
+- Add only the dependencies required by the health endpoint and its test.
 
 Background:
-This is a new empty repository. Phase 0 is a mock-based local prototype only. Real OCR/LLM, auth, database, and deployment are out of scope.
+The target application repository is empty. Its first checkpoint must be runnable and independently testable before domain modules are introduced.
 
 Current state:
-Empty repository.
+No application files exist.
 
 ## Files to create
 
+- app/__init__.py
 - app/main.py
-- app/services/__init__.py
-- app/services/extractor.py
-- app/services/account_recommender.py (stub)
-- app/services/amount_validator.py (stub)
-- app/services/voucher_generator.py (stub)
-- app/services/excel_exporter.py (stub)
-- app/services/job_service.py (stub)
-- app/services/storage_service.py (stub)
-- app/services/usage_service.py (stub)
-- app/models/schemas.py
 - tests/test_health.py
-- tests/test_extractor.py
 - requirements.txt
 - .env.example
-- README.md (minimal run instructions only)
+- .gitignore
+- README.md
 
 ## Files to modify
 
-(none — new repository)
+(none)
 
-Do not create or modify any file outside these two lists. If you believe another
-file must change, stop and report it under "Known limitations" instead of
-changing it.
+Every path above is relative to the target application repository. Do not create or modify any other file.
 
 ## Detailed instructions
 
-1. app/main.py: FastAPI app with a GET /health endpoint returning {"status": "ok"}.
-2. app/services/extractor.py: define an Extractor interface (abstract base class or Protocol) with an extract(input) method, and a MockExtractor implementation that returns a fixed, realistic receipt payload (vendor name, date, line items with amounts, VAT, total) without calling any external API.
-3. app/models/schemas.py: Pydantic models for the receipt extraction result and a voucher draft (leave voucher draft minimal; it will be extended in a later ticket).
-4. Stub service files: each contains a class with a docstring describing its future responsibility and no logic. They must be importable.
-5. requirements.txt: fastapi, uvicorn, pydantic, pytest, httpx, openpyxl only. No LLM/OCR SDKs.
-6. .env.example: placeholder keys with comments, e.g. EXTRACTOR_MODE=mock. The app must run when .env is absent.
-7. tests/test_health.py: assert GET /health returns 200 and {"status": "ok"}.
-8. tests/test_extractor.py: assert MockExtractor returns a payload that validates against the Pydantic schema.
-9. README.md: only "how to install and run locally" (venv, pip install, uvicorn command, pytest command). No feature claims.
+1. Define a FastAPI application in `app/main.py`.
+2. Add `GET /health`, returning status 200 and exactly `{"status": "ok"}`.
+3. Add one offline test using FastAPI's test client or httpx-compatible test transport.
+4. List only the direct runtime/test dependencies needed by this ticket in `requirements.txt`; report every added dependency and why it is needed.
+5. Set `EXTRACTOR_MODE=mock` in `.env.example` as documentation only. The app must not require it yet.
+6. Ignore `.env`, virtual environments, Python caches, test caches, coverage output, and build artifacts in `.gitignore`.
+7. Keep README content to verified install, run, and test commands. Do not claim receipt extraction or voucher features exist.
 
 ## Acceptance criteria
 
-- `uvicorn app.main:app` starts with no .env file and no API keys.
-- GET /health returns 200.
-- MockExtractor returns schema-valid mock data deterministically.
-- All service modules import without error.
-- `pytest -v` passes with at least 2 tests.
+- `uvicorn app.main:app --host 127.0.0.1` starts without `.env` or API keys.
+- `GET /health` returns 200 and exactly `{"status": "ok"}`.
+- The focused health test and the complete suite pass offline.
+- No receipt, voucher, OCR, auth, database, storage, or frontend logic exists.
+- `.env` and common local/generated Python artifacts are ignored.
 
-## Test command
+## Verification commands
+
+Run the smallest relevant check first:
+
+pytest tests/test_health.py -v
+
+Run the complete established suite last:
 
 pytest -v
 
-Run this command yourself and paste the real output in your final response.
+Include exit codes and redacted output for both commands.
 
 ## Non-goals
 
-The following are explicitly NOT part of this ticket:
-
-- Voucher generation logic and Excel export logic (separate tickets).
-- Auth, database, object storage, usage tracking (Phase 1).
-- Real OCR/LLM API calls (Phase 2).
+- Domain schemas, services, MockExtractor, receipt input, voucher generation, and Excel export.
+- Auth, persistence, deployment, usage tracking, real OCR/LLM, or ERP integration.
+- Frontend, Docker, queues, caches, or background jobs.
 
 ## Do not do
 
-- Do not add React, Vue, or Next.js.
-- Do not add Kubernetes.
-- Do not add payment features.
-- Do not implement SAP/ERP integration.
-- Do not implement real OCR/LLM API calls.
-- Keep MockExtractor available.
-- Keep the app runnable without API keys in local mode.
-- Do not add Docker unless explicitly requested.
-
-Do not expand scope beyond this ticket. One ticket, one goal. If you finish
-early, stop — do not add "obvious next steps" on your own.
+- Do not add React, Vue, Next.js, Kubernetes, payment, SAP, or ERP features.
+- Do not call an external service or require a secret.
+- Do not add a database, object storage, or real OCR/LLM SDK.
+- Do not create speculative service stubs “for later.”
+- Do not touch files outside the declared lists.
 
 ## Final response format
 
 1. Changed files
-2. Summary of changes
-3. Test results — paste real output
-4. Known limitations
-5. Next recommended ticket
+2. Summary of changes and dependencies added
+3. Acceptance criteria status
+4. Focused and full-suite results with exit codes and redacted output
+5. Known limitations
+6. Next recommended one-goal ticket
 ```

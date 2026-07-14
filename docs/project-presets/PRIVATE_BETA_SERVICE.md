@@ -2,6 +2,8 @@
 
 Project preset for taking a working prototype to a **small private beta service**: a handful of real invited users, real data, minimal operations burden. NOT an enterprise product, NOT a public launch.
 
+> **Archetype only.** Copy this file into the concrete prototype repository and resolve every identity, data, command, and deployment decision before use.
+
 ## Variable values
 
 | Variable | Value |
@@ -11,7 +13,9 @@ Project preset for taking a working prototype to a **small private beta service*
 | `{IMPLEMENTATION_MODEL}` | Codex (or equivalent coding model) |
 | `{REVIEW_MODEL}` | Claude Fable / Claude Code |
 | `{TECH_STACK}` | Whatever the prototype uses, plus the minimum for real users: simple auth, one managed DB, one storage location, basic usage tracking. |
-| `{TEST_COMMAND}` | `pytest -v` (or the project's established suite) |
+| `{RELATED_TEST_COMMAND}` | The concrete project's smallest user-scope/auth/persistence test command |
+| `{FULL_TEST_COMMAND}` | `pytest -v` (or the project's established complete suite) |
+| `{DOCS_VALIDATION_COMMAND}` | The concrete project's trusted documentation validation command, or explicit manual review |
 
 ## Suggested phase roadmap
 
@@ -30,6 +34,16 @@ Each sub-phase is its own ticket batch. The prototype's core logic is not rewrit
 - Every user-facing operation is user-scoped: no user can see another's data.
 - Usage limits are enforced in code, not just documented — beta users can generate real cost.
 - One deployment environment, one region, no autoscaling. Scale problems are good problems for later.
+
+## `{CONSTRAINTS}`
+
+```text
+- Invite tokens expire, are single-use, and are stored only as hashes.
+- Sessions use secure, HTTP-only, same-site cookies; state-changing browser requests include CSRF protection where applicable.
+- Every object lookup enforces user ownership and has a negative cross-user access test.
+- Operational access uses least privilege; direct database work is limited to an approved managed console or reviewed, auditable query.
+- Define retention, deletion, backup, and restore responsibilities before inviting the first user.
+```
 
 ## `{DO_NOT_DO}` — standing prohibitions (adjust per project)
 
