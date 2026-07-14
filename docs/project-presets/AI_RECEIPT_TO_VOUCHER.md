@@ -11,18 +11,18 @@ Project preset for the **AI Receipt-to-Voucher Automation** project. All receipt
 | `{IMPLEMENTATION_MODEL}` | Codex |
 | `{REVIEW_MODEL}` | Claude Fable / Claude Code |
 | `{TECH_STACK}` | Python, FastAPI, Pydantic, pytest, httpx, openpyxl. No LLM/OCR SDKs in Phase 0. |
-| `{RELATED_TEST_COMMAND}` | Narrow to the target file first, e.g. `pytest tests/test_voucher_generator.py -v` |
-| `{FULL_TEST_COMMAND}` | `pytest -v` |
+| `{RELATED_TEST_COMMAND}` | Narrow to the target file first, e.g. `python -m pytest tests/test_voucher_generator.py -v`; replace `python` with the exact approval-time interpreter path |
+| `{FULL_TEST_COMMAND}` | `python -m pytest -v` using that exact interpreter |
 | `{DOCS_VALIDATION_COMMAND}` | Manual link/claim review unless the application repository defines a trusted command |
 
 ## Phase roadmap (`{PHASE}` values — always state the current one)
 
-| Phase | Name | Scope |
-|---|---|---|
-| Phase 0 | Local Prototype | Current target. Mock-based, runs locally without API keys. No auth, database, or remote/object storage; a local filesystem adapter is allowed only when a ticket needs it. |
-| Phase 1 | Private Beta Service | Planned only. Auth, DB, object storage, usage tracking. |
-| Phase 2 | OCR/LLM Enhancement | Planned only. Real OCR/LLM integration. |
-| Phase 3 | RPA/ERP Integration | Planned only. RPA/ERP connectivity. |
+| Phase | Goal | In scope | Explicitly deferred | Exit criteria |
+|---|---|---|---|---|
+| Phase 0 — Local Prototype | Prove a deterministic local receipt-to-voucher-to-XLSX flow without secrets | Loopback FastAPI, strict schemas, MockExtractor, voucher services, bounded synthetic upload/file flow when ticketed, XLSX export, offline tests, accurate README | Auth, DB, remote/object storage, usage enforcement, real OCR/LLM, public deployment, RPA/ERP | App starts on loopback with no secret; one documented synthetic receipt reaches a validated voucher and reopenable XLSX; type/size, cleanup, formula-neutralization, failure-path and full offline tests pass; README labels later phases Planned |
+| Phase 1 — Private Beta Service | Serve invited users with isolated durable data and hard usage limits | Authentication, user ownership checks, reviewed DB migration/runbook, object storage, usage tracking and per-user enforcement, backup/rollback, private deployment | Public signup, enterprise tenancy, real OCR/LLM, RPA/ERP | Negative cross-user tests pass; reviewed migration and rollback evidence exists; storage and retention are bounded; usage limits fail closed; private deployment/runbook and full suite pass |
+| Phase 2 — OCR/LLM Enhancement | Add one real extraction provider behind the existing interface under data and cost controls | Provider adapter, explicit consent/data routing, schema validation, timeout/retry/call/token budget, redacted observability, deterministic mock fallback | Multiple providers, autonomous retraining, RPA/ERP | MockExtractor remains default for offline tests; real-provider contract and malformed-output tests pass; data destination/retention and hard cost limits are verified; failure never bypasses schema validation |
+| Phase 3 — RPA/ERP Integration | Add attended, reversible transfer to one approved target | OS secret-store → trusted launcher → process-scoped credential path, dry run, idempotency key, checkpoint, kill switch, reconciliation and audit | Unattended broad automation, multiple ERP targets, privileged infrastructure orchestration | No credential enters repo/log; dry-run and kill-switch tests pass; duplicate/retry is safe; reconciliation identifies every external write; rollback/compensation runbook and designated-human approval pass |
 
 Never mix Phase 1+ responsibilities into a Phase 0 prompt. Ticket IDs are phase-prefixed: `T0-01`, `T1-03`.
 
@@ -30,7 +30,7 @@ Never mix Phase 1+ responsibilities into a Phase 0 prompt. Ticket IDs are phase-
 
 Service-layer architecture; business logic lives in services, not route handlers:
 
-`extractor` (interface + MockExtractor), `account_recommender`, `amount_validator`, `voucher_generator`, `excel_exporter`, `job_service`, `storage_service`, `usage_service`.
+Phase 0 service candidates are `extractor` (interface + MockExtractor), `account_recommender`, `amount_validator`, `voucher_generator`, and `excel_exporter`. `job_service` and a local `storage_service` adapter are optional and belong in Phase 0 only when the current ticket selects a job/file workflow. Phase 1 owns user-scoped persistence, `usage_service`, usage tracking, and hard per-user limits.
 
 The MockExtractor is the swap point for real OCR/LLM in Phase 2 and must remain available and swappable.
 
@@ -61,11 +61,26 @@ The MockExtractor is the swap point for real OCR/LLM in Phase 2 and must remain 
 ## `{KNOWN_RISKS}`
 
 - Receipts contain business and personal data: logging, file storage, and retention need reasonable care even at prototype scale.
-- Future real OCR/LLM calls can generate uncontrolled cost: usage limiting must at least be designed (documented) before Phase 2.
+- Future real OCR/LLM calls can generate uncontrolled cost: Phase 1 must implement and verify usage tracking and hard per-user limits before any external-cost Phase 2 service is enabled.
 - Portfolio credibility: overstating implemented scope (fake OCR/ERP/tax-validation claims) damages trust more than missing features.
 - This must never be presented as a tax validation service or imply tax-law compliance.
 
-## `{TARGET_MODULES}` test focus (for CODEX_TEST_PROMPT)
+## Security review context
+
+- `{DATA_CLASSIFICATION}`: synthetic fixtures are non-sensitive; real local receipts and generated vouchers/Excel files are confidential business data and may contain personal identifiers. Credentials and production records are not approved for Phase 0 prompts/logs.
+- `{TRUST_BOUNDARIES}`: local client → loopback FastAPI; uploaded bytes/text → parser and MockExtractor; validated schema → voucher/export services; local files/logs → developer workstation.
+- `{DEPLOYMENT_CONTEXT}`: one local workstation, loopback only, mock extraction, no public deployment or external API.
+- `{APPROVED_CONTROLS}`: file type/size allowlist when uploads exist, temporary-file cleanup, strict schema validation, formula-injection neutralization, sensitive-log minimization, offline tests.
+- `{KNOWN_EXCEPTIONS}`: none accepted in this repository. Loopback-only/no-auth
+  behavior is the declared Phase 0 scope, not a model-approved risk exception.
+  Any proposal to defer authentication or application-level encryption beyond
+  that scope remains unresolved until a designated human records all five
+  exception fields; revisit before Phase 1, non-loopback use, persistence, or
+  transfer off the approved workstation.
+
+## `{TARGET_MODULES}` candidate test focus (for CODEX_TEST_PROMPT)
+
+Include only modules selected by the current Phase 0 ticket. An unselected optional module is not a Phase 0 QA requirement.
 
 | Module | Test focus |
 |---|---|
@@ -76,7 +91,6 @@ The MockExtractor is the swap point for real OCR/LLM in Phase 2 and must remain 
 | `excel_exporter.py` | file generation; sheet/column structure; empty data |
 | `job_service.py` | job creation/state transitions; failed jobs |
 | `storage_service.py` | local save/load; missing-file access |
-| `usage_service.py` | usage recording/aggregation (local stub in Phase 0) |
 
 Test fixtures: realistic Korean receipt values — vendor name, date, line items, supply amount, VAT (10%), total. Fixed values, not random.
 
@@ -91,9 +105,9 @@ Test fixtures: realistic Korean receipt values — vendor name, date, line items
 
 ## `{QA_CHECKLIST}` additions (for FINAL_QA_PROMPT, Phase 0)
 
-- App runs locally without API keys (mock mode); `.env.example` exists and is accurate; `GET /health` responds.
-- The documented receipt-input interface, voucher draft result, and Excel export flow work end-to-end; the Excel file opens correctly. A browser screen is required only if a Phase 0 ticket explicitly selects one.
-- All eight service modules have tests or a documented reason why not; failure-case tests exist.
-- Auth/DB/storage are NOT implemented but extension points exist; MockExtractor preserved and swappable; job structure can extend to async later.
-- Sensitive receipt data not excessively logged/retained; keys env-var based, `.env` git-ignored; usage limiting at least designed.
+- The selected local interface runs in mock mode without API keys; `GET /health` is required only when the current Phase 0 ticket selects a FastAPI surface.
+- The receipt-input, voucher-draft, and Excel-export steps selected by the current ticket work end-to-end; the Excel file opens correctly when export is selected. A browser screen is required only if a Phase 0 ticket explicitly selects one.
+- Every module selected by the current Phase 0 ticket has focused normal, failure, and applicable edge-case tests or a documented reason; unselected optional modules are not counted as QA failures.
+- Phase 1 auth, managed DB/object storage, `usage_service`, usage tracking, and hard limits are not implemented in Phase 0. A local `storage_service` or `job_service` exists only if selected; MockExtractor remains preserved and swappable.
+- Sensitive receipt data is not excessively logged or retained; Phase 0 remains offline and secret-free.
 - README tells the RPA → AI Automation story without overstating; reads as an AI Automation project, not a generic CRUD demo.

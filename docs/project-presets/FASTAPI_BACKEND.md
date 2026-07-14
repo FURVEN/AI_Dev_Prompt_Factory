@@ -13,8 +13,8 @@ Project preset for a **generic FastAPI backend service**. Copy this file per pro
 | `{IMPLEMENTATION_MODEL}` | Codex (or equivalent coding model) |
 | `{REVIEW_MODEL}` | Claude Fable / Claude Code |
 | `{TECH_STACK}` | Python, FastAPI, Pydantic, pytest, httpx. Add DB/ORM (e.g. SQLAlchemy + Alembic) only when the roadmap phase requires it. |
-| `{RELATED_TEST_COMMAND}` | `pytest {exact_test_path} -v` |
-| `{FULL_TEST_COMMAND}` | `pytest -v` |
+| `{RELATED_TEST_COMMAND}` | `python -m pytest {EXACT_TEST_PATH} -v`; replace `python` with the exact interpreter path from the approval-time worktree context |
+| `{FULL_TEST_COMMAND}` | `python -m pytest -v` using that exact interpreter |
 | `{DOCS_VALIDATION_COMMAND}` | Manual review unless the concrete project defines a trusted command |
 
 ## Suggested phase roadmap
@@ -37,7 +37,8 @@ Project preset for a **generic FastAPI backend service**. Copy this file per pro
 ```text
 - Bind local prototypes to loopback by default; public exposure is a later deployment decision.
 - Keep local startup and the full test suite offline and secret-free unless the current phase explicitly approves an integration.
-- New dependencies require a separate, reviewed dependency decision.
+- Dependency add/update/remove/resolve/lock/install work requires a separate,
+  human-approved `DEPENDENCY_CHANGE_PROMPT.md` ticket completed first.
 - Do not enable debug mode or permissive cross-origin access outside an explicitly scoped local-development setting.
 ```
 
@@ -47,7 +48,8 @@ Project preset for a **generic FastAPI backend service**. Copy this file per pro
 - Do not add a frontend framework (React, Vue, Next.js).
 - Do not add Kubernetes or microservices.
 - Do not add auth, DB, or external integrations before their phase.
-- Do not add new dependencies without listing them in your response.
+- Do not add, update, remove, resolve, lock, or install dependencies outside the
+  dedicated dependency ticket.
 - Keep the app runnable locally without secrets (mock/in-memory mode).
 ```
 
@@ -57,6 +59,14 @@ Project preset for a **generic FastAPI backend service**. Copy this file per pro
 - Premature infrastructure (queues, caches, containers) before a real need.
 - Config/env handling that breaks local no-secrets startup.
 - Unbounded external API calls once integrations arrive — design usage limits early.
+
+## Security review context to concretize
+
+- `{DATA_CLASSIFICATION}`: name every request/response/file/log data class and whether it may enter model prompts or CI artifacts.
+- `{TRUST_BOUNDARIES}`: client → route → service → dependency, plus any file, model, DB, queue, or external API boundary in the current phase.
+- `{DEPLOYMENT_CONTEXT}`: Phase 0 defaults to loopback/no-secrets; replace with the exact host, proxy, origin, and environment when deployment is approved.
+- `{APPROVED_CONTROLS}`: request limits, validation, timeouts, sensitive-log policy, host/origin policy, and dependency checks actually present now.
+- `{KNOWN_EXCEPTIONS}`: none by archetype. A concrete exception requires a designated human approver, actual explicit decision, narrow scope, compensating controls, and an address-by date/phase/event.
 
 ## `{QA_CHECKLIST}` additions
 

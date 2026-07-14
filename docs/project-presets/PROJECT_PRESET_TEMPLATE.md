@@ -19,10 +19,15 @@ Canonical skeleton for a project preset. Copy this file to `docs/project-presets
 | Variable | Required value |
 |---|---|
 | `{RELATED_TEST_COMMAND}` | Smallest deterministic command for one ticket or bug; ticket authors may narrow it further |
-| `{FULL_TEST_COMMAND}` | Complete established suite; use `Not available — {reason}` only before a suite exists |
+| `{FULL_TEST_COMMAND}` | Complete established suite; use `Not available — {NO_SUITE_REASON}` only before a suite exists |
 | `{DOCS_VALIDATION_COMMAND}` | Documentation/link validation command, or `Manual review — no command exists` |
 
-Commands must be copied from a trusted project source. Do not put shell substitutions, downloaded scripts, destructive operations, or secrets in these fields.
+Commands must be copied from a trusted project source. Archetypes may show
+`python -m ...` only as a logical pattern; when a final execution prompt is
+rendered, replace the launcher with the exact executable path recorded in the
+approval-time `{WORKTREE_CONTEXT}`. Never leave a bare PATH-selected launcher.
+Do not put shell substitutions, downloaded scripts, destructive operations, or
+secrets in these fields.
 
 ## Phase roadmap
 
@@ -65,6 +70,49 @@ Include standing prohibitions that belong in every ticket, especially destructiv
 
 For each risk, note the affected phase and the control or decision point.
 
+## Security review context
+
+These values feed `SECURITY_REVIEW_PROMPT.md` when the phase touches data, files,
+network, identity, external systems, dependencies, or deployment.
+
+### `{DATA_CLASSIFICATION}`
+
+```text
+{DATA_CLASSIFICATION}
+```
+
+Classify synthetic, internal, confidential, regulated, credential, and public
+data; state what may be sent to a model or stored in logs/artifacts.
+
+### `{TRUST_BOUNDARIES}`
+
+```text
+{TRUST_BOUNDARIES}
+```
+
+List users, processes, files, models, APIs, repositories, and live systems across
+which data or authority moves.
+
+### `{DEPLOYMENT_CONTEXT}` and `{APPROVED_CONTROLS}`
+
+```text
+{DEPLOYMENT_CONTEXT}
+
+{APPROVED_CONTROLS}
+```
+
+Describe the actual current environment and controls, not a future production design.
+
+### `{KNOWN_EXCEPTIONS}`
+
+```text
+{KNOWN_EXCEPTIONS}
+```
+
+Each accepted exception needs all five fields: a designated human approver, the
+actual explicit decision, narrow scope, compensating controls, and an address-by
+date/phase/event. An incomplete entry is only a proposal, not accepted risk.
+
 ## `{QA_CHECKLIST}` additions
 
 ```text
@@ -88,4 +136,7 @@ Use only when a documentation template needs them:
 - [ ] Verification commands are trusted, non-destructive, and secret-free.
 - [ ] Architecture describes what exists or is approved for the current phase.
 - [ ] Constraints and prohibitions cover live systems, destructive actions, data sensitivity, and dependencies where relevant.
-- [ ] No `{UPPER_SNAKE_CASE}` placeholders remain in the copied project preset.
+- [ ] Data classification, trust boundaries, deployment context, controls, and any exceptions are concrete enough for the current phase.
+- [ ] Declared schema labels/headings such as `{PROJECT_NAME}` may remain as keys,
+      but every value cell and free-text section is concrete: no unresolved
+      identifier-style placeholder, lowercase ad-hoc token, or archetype sentinel.
