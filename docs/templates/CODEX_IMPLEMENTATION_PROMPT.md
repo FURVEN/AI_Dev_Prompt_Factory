@@ -10,13 +10,13 @@ Template for asking an implementation model (`{IMPLEMENTATION_MODEL}`) to implem
 ## Preconditions
 
 - One ticket = one goal. If `{GOAL}` needs more than one sentence, split the ticket.
-- `{FILES_TO_CREATE}` / `{FILES_TO_MODIFY}` list exact paths. Never "whatever files are needed".
+- `{FILES_TO_CREATE}` / `{FILES_TO_MODIFY}` list exact repository-relative paths. At least one list contains a real path; an unused list says `(none)`.
 - `{DO_NOT_DO}` always includes the project preset's standing prohibitions plus ticket-specific ones.
 - `{PHASE}` matches the ticket content. A ticket containing later-phase responsibilities is a wrong ticket — fix the ticket, not the prompt.
 
 ## Variables
 
-`{TICKET_ID}` `{PHASE}` `{GOAL}` `{PROJECT_NAME}` `{PROJECT_TYPE}` `{TECH_STACK}` `{ARCHITECTURE_CONTEXT}` `{BACKGROUND}` `{CURRENT_STATE}` `{FILES_TO_CREATE}` `{FILES_TO_MODIFY}` `{DETAILED_INSTRUCTIONS}` `{ACCEPTANCE_CRITERIA}` `{TEST_COMMAND}` `{NON_GOALS}` `{DO_NOT_DO}` `{FINAL_RESPONSE_FORMAT}`
+`{TICKET_ID}` `{PHASE}` `{GOAL}` `{PROJECT_NAME}` `{PROJECT_TYPE}` `{TECH_STACK}` `{ARCHITECTURE_CONTEXT}` `{CONSTRAINTS}` `{BACKGROUND}` `{CURRENT_STATE}` `{FILES_TO_CREATE}` `{FILES_TO_MODIFY}` `{DETAILED_INSTRUCTIONS}` `{ACCEPTANCE_CRITERIA}` `{RELATED_TEST_COMMAND}` `{FULL_TEST_COMMAND}` `{NON_GOALS}` `{DO_NOT_DO}` `{FINAL_RESPONSE_FORMAT}`
 
 Definitions: [../PROMPT_FACTORY.md](../PROMPT_FACTORY.md) §3. Project-wide values come from the project preset.
 
@@ -49,6 +49,9 @@ Tech stack: {TECH_STACK}
 Architecture context:
 {ARCHITECTURE_CONTEXT}
 
+Standing constraints:
+{CONSTRAINTS}
+
 Background:
 {BACKGROUND}
 
@@ -63,6 +66,7 @@ Current state:
 
 {FILES_TO_MODIFY}
 
+Every path above must be repository-relative and remain inside the workspace.
 Do not create or modify any file outside these two lists. If you believe another
 file must change, stop and report it under "Known limitations" instead of
 changing it.
@@ -75,11 +79,19 @@ changing it.
 
 {ACCEPTANCE_CRITERIA}
 
-## Test command
+## Verification commands
 
-{TEST_COMMAND}
+Run the smallest relevant check first:
 
-Run this command yourself and paste the real output in your final response.
+{RELATED_TEST_COMMAND}
+
+Run the complete established suite last:
+
+{FULL_TEST_COMMAND}
+
+Run both commands yourself and include their exit codes and redacted output in
+your final response. If either command is unavailable or unsafe, stop and report
+why instead of substituting a different command.
 
 ## Non-goals
 

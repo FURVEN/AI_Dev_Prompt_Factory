@@ -24,9 +24,9 @@ Profile for **Codex-style implementation models**: coding models optimized for e
 
 1. One prompt = one ticket = one goal.
 2. Name every file to create or modify; forbid changes outside the list.
-3. Include verifiable acceptance criteria and a `{TEST_COMMAND}` it must run itself.
+3. Include verifiable acceptance criteria plus trusted `{RELATED_TEST_COMMAND}` and `{FULL_TEST_COMMAND}` values it must run itself.
 4. Include `{DO_NOT_DO}` and `{NON_GOALS}` in every prompt — the standing prohibitions from the project preset plus ticket-specific ones.
-5. Require a fixed `{FINAL_RESPONSE_FORMAT}` ending with pasted test output and a "known limitations" section.
+5. Require a fixed `{FINAL_RESPONSE_FORMAT}` with exit codes, redacted test output, and a "known limitations" section.
 6. For bugfixes: require root-cause statement **before** code changes, minimal fix, related tests first, full suite last.
 7. Never ask it to design the system, choose the architecture, or decide scope — that is the review model's job.
 

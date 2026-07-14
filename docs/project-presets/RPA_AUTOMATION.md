@@ -2,6 +2,8 @@
 
 Project preset for an **RPA-adjacent automation tool**: software that automates workflows across existing systems (desktop apps, web UIs, spreadsheets, legacy systems) — typically bridging systems that lack APIs.
 
+> **Archetype only.** Copy and concretize this preset before use. A ticket alone is not authorization to access a live system.
+
 ## Variable values
 
 | Variable | Value |
@@ -11,7 +13,9 @@ Project preset for an **RPA-adjacent automation tool**: software that automates 
 | `{IMPLEMENTATION_MODEL}` | Codex (or equivalent coding model) |
 | `{REVIEW_MODEL}` | Claude Fable / Claude Code |
 | `{TECH_STACK}` | Python; automation libraries chosen per target (e.g. openpyxl for Excel, playwright/selenium for web, pywinauto for desktop); pytest. |
-| `{TEST_COMMAND}` | `pytest -v` (logic tests must run without the target system present) |
+| `{RELATED_TEST_COMMAND}` | `pytest {exact_test_path} -v` against mocks/fixtures |
+| `{FULL_TEST_COMMAND}` | `pytest -v` (must run without the target system present) |
+| `{DOCS_VALIDATION_COMMAND}` | Manual review unless the concrete project defines a trusted command |
 
 ## Suggested phase roadmap
 
@@ -29,10 +33,19 @@ Project preset for an **RPA-adjacent automation tool**: software that automates 
 - Human-visible audit trail: what was read, what was written, what was skipped and why.
 - Live-system access is opt-in per run; the default mode is simulation against mocks/fixtures.
 
+## `{CONSTRAINTS}`
+
+```text
+- A live run requires an approved environment allowlist, a human confirmation for that run, and a least-privilege account.
+- Define a kill switch, recovery checkpoint, and maximum item count before enabling writes.
+- Store credentials in the platform/OS secret store; never place them in prompts, logs, screenshots, or tracked files.
+- Mask sensitive screen and audit-log content, and keep simulation tests independent of the target system.
+```
+
 ## `{DO_NOT_DO}` — standing prohibitions (adjust per project)
 
 ```text
-- Do not touch live/production systems unless the ticket explicitly says so.
+- Do not touch live/production systems unless the ticket, environment allowlist, and run-time human approval all authorize it.
 - Do not implement ERP/SAP integration before its phase.
 - Do not store credentials in code or config files; env vars only.
 - Do not add unattended/scheduled execution before its phase.

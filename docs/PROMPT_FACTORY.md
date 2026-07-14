@@ -1,110 +1,140 @@
-# PROMPT_FACTORY.md
+# Prompt Factory Operating Manual
 
-Operating manual for the AI Development Prompt Factory.
+This manual defines how to combine core templates, concrete project presets, model profiles, and rubrics into small, bounded, testable prompts for coding agents.
 
-This document defines how to combine **core templates** (`docs/templates/`), **project presets** (`docs/project-presets/`), and **rubrics** (`docs/rubrics/`) to generate small, bounded, testable prompts for coding models.
+## 1. Product boundary and roles
 
----
+- The factory's output is a **prompt**, not target-application code.
+- A **review model** (`{REVIEW_MODEL}`) handles decomposition, architecture review, scope reduction, risk identification, QA, and drafting the next ticket.
+- An **implementation model** (`{IMPLEMENTATION_MODEL}`) executes one bounded implementation, bugfix, test, refactor, or documentation ticket.
+- All implementation work is split into tickets. One prompt = one ticket = one goal.
+- Example project presets and filled prompts demonstrate the workflow; they do not authorize implementing those applications in this repository.
 
-## 1. Purpose and division of labor
+## 2. Artifact types
 
-- **Review model** (`{REVIEW_MODEL}`, e.g. Claude Fable / Claude Code): project decomposition, architecture review, scope reduction, risk identification, final QA, and generating the next implementation prompt.
-- **Implementation model** (`{IMPLEMENTATION_MODEL}`, e.g. a Codex-style coding model): implementing one ticket, fixing one bug, adding tests, refactoring, polishing documentation.
-- All work is split into **tickets**. One prompt = one ticket = one goal.
-- No model is ever asked to build the entire product at once.
+| Artifact | Purpose | Ready-to-send? |
+|---|---|---|
+| Core template | Reusable prompt structure with placeholders | No — fill every required variable |
+| Preset archetype | Suggested values and phase shape for a project type | No — copy and concretize it |
+| Concrete preset | Reviewed, project-specific values and phase boundaries | Supplies project-wide values |
+| Ticket definition | One goal, exact files, instructions, and acceptance criteria | Supplies task-specific values |
+| Filled example | Demonstrates a complete prompt | Yes as an example; not necessarily for your repository |
+| Rubric | Pre-send and post-result quality gate | Used for validation, not pasted by default |
 
-## 2. Usage principles
+Start every new project by copying [`project-presets/PROJECT_PRESET_TEMPLATE.md`](project-presets/PROJECT_PRESET_TEMPLATE.md) or a close archetype. A generic `(your …)` value is an authoring sentinel and makes a preset invalid for generation.
 
-1. **One goal per prompt.** If `{GOAL}` needs two sentences, split the ticket.
-2. **Name the files.** Never send a prompt with an empty `{FILES_TO_CREATE}` / `{FILES_TO_MODIFY}`, and never write "whatever files you need".
-3. **Verifiable acceptance criteria.** "Works correctly" is not a criterion; each item must be checkable.
-4. **Always include a test command.** The implementation model runs `{TEST_COMMAND}` itself and pastes real output.
-5. **Always include prohibitions.** `{DO_NOT_DO}` combines the preset's standing prohibitions with ticket-specific ones.
-6. **State the phase.** `{PHASE}` marks the current scope boundary; work from a later phase never enters the current prompt.
-7. **Correct scope expansion immediately.** If the implementation model expands scope, do not accept the result — run `CLAUDE_SCOPE_REDUCTION_PROMPT.md` and send the corrective prompt it produces.
-8. **Specify the response format.** `{FINAL_RESPONSE_FORMAT}` defaults to: changed files / summary / test results / known limitations / next recommended ticket.
+## 3. Non-negotiable usage principles
 
-## 3. Variables
+1. **One goal per prompt.** If the goal contains independent work joined by “and,” split it.
+2. **State the phase.** Later-phase work never enters the current prompt.
+3. **Name exact files.** At least one create/modify list has repository-relative paths; an unused list says `(none)`.
+4. **Make completion observable.** Every acceptance criterion is checkable.
+5. **Use trusted verification commands.** Run the narrow command first and the full established suite last.
+6. **State non-goals and prohibitions.** Combine the preset's standing rules with ticket-specific exclusions.
+7. **Fix scope expansion instead of accepting it.** Extra files, dependencies, behavior, or phase leakage fail review even if useful.
+8. **Specify the response format.** Require changed files, summary, verification evidence, limitations, and the next bounded ticket where applicable.
+9. **Do not send placeholders.** A final prompt contains no unresolved `{UPPER_SNAKE_CASE}` token.
+10. **Do not silently invent missing values.** Stop and request the missing preset or ticket decision.
 
-Project-wide variables (values come from the project preset):
+## 4. Variable registry
+
+### Project-wide variables
+
+These come from a concrete project preset.
 
 | Variable | Meaning |
 |---|---|
-| `{PROJECT_NAME}` | The project's name |
-| `{PROJECT_TYPE}` | e.g. FastAPI backend, Python automation tool, RPA-adjacent tool, private beta service |
-| `{TARGET_MODEL}` | The model the generated prompt will be pasted into |
-| `{IMPLEMENTATION_MODEL}` | The coding model used for implementation tickets |
-| `{REVIEW_MODEL}` | The model used for design review, scope control, and QA |
-| `{TECH_STACK}` | Languages, frameworks, key libraries |
-| `{ARCHITECTURE_CONTEXT}` | Module/layer structure the implementation must respect |
-| `{CONSTRAINTS}` | Standing project constraints (runtime, dependencies, environment) |
-| `{KNOWN_RISKS}` | Risks the reviewer should always weigh |
-| `{TEST_COMMAND}` | Default verification command |
-| `{DO_NOT_DO}` | Standing prohibitions, plus ticket-specific additions |
+| `{PROJECT_NAME}` | Concrete project name |
+| `{PROJECT_TYPE}` | Product type and intended scale |
+| `{IMPLEMENTATION_MODEL}` | Agent that executes bounded tickets |
+| `{REVIEW_MODEL}` | Agent that plans and reviews |
+| `{TECH_STACK}` | Approved languages, frameworks, and key libraries |
+| `{ARCHITECTURE_CONTEXT}` | Current module/layer responsibilities and real extension seams |
+| `{CONSTRAINTS}` | Runtime, platform, dependency, compatibility, scale, and environment constraints |
+| `{KNOWN_RISKS}` | Standing risks and the phase/control that addresses each |
+| `{RELATED_TEST_COMMAND}` | Smallest deterministic verification command; a ticket may narrow it |
+| `{FULL_TEST_COMMAND}` | Complete established suite |
+| `{DOCS_VALIDATION_COMMAND}` | Documentation validation command or an explicit manual-review statement |
+| `{DO_NOT_DO}` | Standing prohibitions plus ticket-specific additions |
+| `{QA_CHECKLIST}` | Project-specific additions to the shared final-QA rubric |
+| `{KEY_MESSAGES}` | Optional presentation claims used by documentation tickets |
 
-Ticket-level variables (filled per prompt):
+`{TARGET_MODEL}` is not a separate required variable. The selected template already targets either the review or implementation role.
 
-| Variable | Meaning | How to write it |
+### Common ticket variables
+
+| Variable | Meaning | Rule |
 |---|---|---|
-| `{PHASE}` | Current phase / scope boundary | Copy from the preset roadmap, e.g. `Phase 0: Local Prototype` |
-| `{TICKET_ID}` | Ticket number | Prefix with the phase, e.g. `T0-01` |
-| `{GOAL}` | Single goal of this ticket | One sentence; two goals = two tickets |
-| `{BACKGROUND}` | Why this ticket exists | Prior tickets, motivation |
-| `{CURRENT_STATE}` | What actually exists right now | Implemented vs stubbed vs planned |
-| `{FILES_TO_CREATE}` | Files to create | Exact paths |
-| `{FILES_TO_MODIFY}` | Files to modify | Exact paths; nothing outside the list |
-| `{TARGET_MODULES}` | Modules under test/refactor | Used by test and refactor templates |
-| `{DETAILED_INSTRUCTIONS}` | Implementation detail | Down to function/class level, with input/output shapes |
-| `{ACCEPTANCE_CRITERIA}` | Completion criteria | Verifiable checklist |
-| `{NON_GOALS}` | Explicitly out of scope for this ticket | Prevents "helpful" additions |
-| `{FINAL_RESPONSE_FORMAT}` | Required response structure | Default in §2.8 |
+| `{TICKET_ID}` | Phase-prefixed ticket identifier | Example: `T0-03` |
+| `{PHASE}` | Current phase and scope boundary | Must exist in the preset roadmap |
+| `{GOAL}` | Single ticket goal | One sentence; split independent work |
+| `{BACKGROUND}` | Why the ticket exists | Include relevant prior ticket/result only |
+| `{CURRENT_STATE}` | What actually exists now | Distinguish implemented, stubbed, and planned |
+| `{FILES_TO_CREATE}` | Exact new repository-relative paths | Use `(none)` only if no files are created |
+| `{FILES_TO_MODIFY}` | Exact existing paths to modify or delete | Use `(none)` only if no existing files change |
+| `{DETAILED_INSTRUCTIONS}` | Function/section-level behavior and I/O details | No vague “implement it” language |
+| `{ACCEPTANCE_CRITERIA}` | Observable completion checklist | Avoid “works correctly” |
+| `{NON_GOALS}` | Explicitly excluded work | Include adjacent and later-phase work |
+| `{FINAL_RESPONSE_FORMAT}` | Required response sections | Use the template default only when copied explicitly |
 
-Bugfix-only variables (used by `CODEX_BUGFIX_PROMPT.md`):
+At least one of `{FILES_TO_CREATE}` and `{FILES_TO_MODIFY}` must contain a real path. Refactors that split/move files declare both source and destination paths up front. Documentation and import updates are not implicit exceptions.
 
-| Variable | Meaning |
+### Specialized variables
+
+| Template area | Variables |
 |---|---|
-| `{ERROR_MESSAGE}` | Full error message / traceback, never summarized |
-| `{FAILED_COMMAND}` | The command that failed |
-| `{EXPECTED_BEHAVIOR}` | What should have happened |
-| `{RECENT_CHANGES}` | What changed just before the failure (ticket/files) |
-| `{FILES_RELATED_TO_ERROR}` | Files plausibly involved |
+| Bugfix | `{ERROR_MESSAGE}`, `{FAILED_COMMAND}`, `{EXPECTED_BEHAVIOR}`, `{RECENT_CHANGES}`, `{FILES_RELATED_TO_ERROR}` |
+| Tests | `{TARGET_MODULES}`, `{TEST_PURPOSE}`, `{TEST_DATA}` |
+| Refactor | `{REFACTOR_REASON}`, `{TARGET_STRUCTURE}` |
+| Design/scope review | `{REVIEW_TARGET}`, `{CONCERNS}` |
+| README | `{RUN_COMMANDS}`, `{README_STRUCTURE}` |
+| Final QA | `{QA_TARGET}` |
 
-## 4. Template selection
+Template-specific variable lists are authoritative for that template. “Optional” means the field must still be replaced with a concrete value such as `None stated`; it never means leaving a placeholder.
 
-| Situation | Template | Target model |
+## 5. Template selection
+
+| Situation | Template | Target role |
 |---|---|---|
-| Implement a new feature ticket | `templates/CODEX_IMPLEMENTATION_PROMPT.md` | `{IMPLEMENTATION_MODEL}` |
-| Fix a failing test / runtime error | `templates/CODEX_BUGFIX_PROMPT.md` | `{IMPLEMENTATION_MODEL}` |
-| Add tests | `templates/CODEX_TEST_PROMPT.md` | `{IMPLEMENTATION_MODEL}` |
-| Structural cleanup, zero behavior change | `templates/CODEX_REFACTOR_PROMPT.md` | `{IMPLEMENTATION_MODEL}` |
-| Design / architecture review | `templates/CLAUDE_DESIGN_REVIEW_PROMPT.md` | `{REVIEW_MODEL}` |
-| Scope has grown beyond the phase | `templates/CLAUDE_SCOPE_REDUCTION_PROMPT.md` | `{REVIEW_MODEL}` |
-| README / docs polish | `templates/README_POLISH_PROMPT.md` | `{IMPLEMENTATION_MODEL}` |
-| Pre-release final check | `templates/FINAL_QA_PROMPT.md` | `{REVIEW_MODEL}` |
+| Implement one new feature | [`CODEX_IMPLEMENTATION_PROMPT.md`](templates/CODEX_IMPLEMENTATION_PROMPT.md) | Implementation |
+| Fix one reproducible failure | [`CODEX_BUGFIX_PROMPT.md`](templates/CODEX_BUGFIX_PROMPT.md) | Implementation |
+| Add tests without production changes | [`CODEX_TEST_PROMPT.md`](templates/CODEX_TEST_PROMPT.md) | Implementation |
+| Structural cleanup with zero behavior change | [`CODEX_REFACTOR_PROMPT.md`](templates/CODEX_REFACTOR_PROMPT.md) | Implementation |
+| Review design or architecture | [`CLAUDE_DESIGN_REVIEW_PROMPT.md`](templates/CLAUDE_DESIGN_REVIEW_PROMPT.md) | Review |
+| Remove scope/phase creep | [`CLAUDE_SCOPE_REDUCTION_PROMPT.md`](templates/CLAUDE_SCOPE_REDUCTION_PROMPT.md) | Review |
+| Align README with reality | [`README_POLISH_PROMPT.md`](templates/README_POLISH_PROMPT.md) | Implementation |
+| Close a phase or milestone | [`FINAL_QA_PROMPT.md`](templates/FINAL_QA_PROMPT.md) | Review |
 
-When it's ambiguous:
+Ambiguous combinations are split:
 
-- "Fix the bug **and** add a feature" → forbidden. BUGFIX first, then a separate implementation ticket.
-- "Refactor **and** change behavior" → forbidden. REFACTOR is behavior-invariant; behavior changes are implementation tickets.
-- Implementation output includes later-phase features → SCOPE_REDUCTION review, then send its generated corrective prompt as-is.
+- Bugfix **and** feature → bugfix first, then a separate implementation ticket.
+- Refactor **and** behavior change → refactor or implementation, never both in one ticket.
+- Several independent QA failures → one ordered fix ticket per goal, then re-run QA.
+- Later-phase implementation in a result → scope-reduction review before new work.
 
-## 5. Standard workflow
+## 6. Standard workflow
 
-1. **Preset** — create or update the project preset in `docs/project-presets/`.
-2. **Design** — define the ticket list with `{REVIEW_MODEL}`.
-3. **Implement** — send one ticket via `CODEX_IMPLEMENTATION_PROMPT.md`.
-4. **Verify** — check the reported test output; on failure use `CODEX_BUGFIX_PROMPT.md`.
-5. **Review** — every few tickets, run `CLAUDE_DESIGN_REVIEW_PROMPT.md` against `docs/rubrics/SCOPE_CONTROL_RUBRIC.md`.
-6. **Clean up** — `CODEX_REFACTOR_PROMPT.md` / `CODEX_TEST_PROMPT.md` as needed.
-7. **Finish** — `README_POLISH_PROMPT.md` → `FINAL_QA_PROMPT.md`, repeating fix → QA until clean.
+1. **Preset** — create or review a concrete project preset.
+2. **Plan** — define the current phase and its one-goal tickets with the review model.
+3. **Review** — check architecture, scope, risks, and missing decisions.
+4. **Implement** — send one bounded implementation prompt.
+5. **Verify** — inspect actual changed files and verification evidence; on failure create a separate bugfix ticket.
+6. **Control scope** — after a few tickets, or after any unexpected diff, run design/scope review.
+7. **Strengthen** — add focused tests or a behavior-preserving refactor only through their own tickets.
+8. **Present** — align README claims and commands with the actual result.
+9. **Finish** — run final QA, execute its ordered fix tickets one by one, and repeat until no `Needs fix` remains.
 
-## 6. Quality gates
+## 7. Quality gates
 
-Judge every generated prompt and every model response against the rubrics:
+| Gate | Rubric | Pass condition |
+|---|---|---|
+| Implementation prompt/result | [`IMPLEMENTATION_RUBRIC.md`](rubrics/IMPLEMENTATION_RUBRIC.md) | Contract complete, exact diff scope, real verification, no phase creep |
+| Test prompt/result | [`TESTING_RUBRIC.md`](rubrics/TESTING_RUBRIC.md) | Normal/failure/edge coverage, deterministic and offline |
+| Scope | [`SCOPE_CONTROL_RUBRIC.md`](rubrics/SCOPE_CONTROL_RUBRIC.md) | No undeclared files, surfaces, dependencies, or future-phase work |
+| Milestone | [`FINAL_QA_RUBRIC.md`](rubrics/FINAL_QA_RUBRIC.md) | Every item judged; no unresolved `Needs fix` |
 
-- `rubrics/IMPLEMENTATION_RUBRIC.md` — is an implementation prompt/result well-bounded?
-- `rubrics/TESTING_RUBRIC.md` — do tests cover normal / failure / edge cases?
-- `rubrics/SCOPE_CONTROL_RUBRIC.md` — has scope crept past the phase?
-- `rubrics/FINAL_QA_RUBRIC.md` — is the project ready to show or release?
+Always review both the prompt **before** sending and the implementation result **after** execution. Model-reported test output is evidence, not an independent merge gate; use CI or a trusted local run when available.
 
-Fully worked examples live in `docs/examples/`.
+## 8. Versioning and expansion
+
+Treat each completed documentation phase as a reviewable Git checkpoint. Keep application implementations in their own repositories. See [`ROADMAP.md`](ROADMAP.md) for recommended validation tooling and the explicit decision gate before any CLI or service is added to this repository.

@@ -1,18 +1,16 @@
 # CODEX_TEST_PROMPT.md
 
-Template for asking an implementation model to **add tests** without touching production code.
+Template for asking an implementation model to **add focused tests without changing production behavior**.
 
 ## When to use
 
-- A module or feature lacks coverage, or a fixed bug needs a regression test.
-- One ticket covers at most 1–2 target modules. Never send "add tests for everything".
-- Production code is **not** changed in a test ticket. Bugs found during testing are reported, then fixed via [CODEX_BUGFIX_PROMPT.md](./CODEX_BUGFIX_PROMPT.md).
+- One or two named modules lack coverage, or a fixed bug needs a regression test.
+- Production code is not changed in a test ticket. A discovered bug becomes a separate bugfix ticket.
+- Existing tests change only when their exact paths and the reason are declared up front.
 
 ## Variables
 
-`{TICKET_ID}` `{PHASE}` `{PROJECT_NAME}` `{TARGET_MODULES}` `{TEST_PURPOSE}` `{TEST_DATA}` `{TEST_COMMAND}` `{DO_NOT_DO}`
-
-`{TEST_PURPOSE}`: what the tests must guarantee, as behavior statements. `{TEST_DATA}`: fixture description with fixed (not random) realistic values.
+`{TICKET_ID}` `{PHASE}` `{GOAL}` `{PROJECT_NAME}` `{TARGET_MODULES}` `{TEST_PURPOSE}` `{TEST_DATA}` `{FILES_TO_CREATE}` `{FILES_TO_MODIFY}` `{ACCEPTANCE_CRITERIA}` `{RELATED_TEST_COMMAND}` `{FULL_TEST_COMMAND}` `{NON_GOALS}` `{DO_NOT_DO}` `{FINAL_RESPONSE_FORMAT}`
 
 ---
 
@@ -31,66 +29,98 @@ Template for asking an implementation model to **add tests** without touching pr
 
 ## Goal
 
-Add tests for {TARGET_MODULES}. Do not change any production code.
+{GOAL}
+
+Target modules: {TARGET_MODULES}
 
 ## Test purpose
 
 {TEST_PURPOSE}
 
-(State what behavior the tests must guarantee, e.g. "the validator rejects
-inputs whose parts do not sum to the declared total, and accepts exact
-matches.")
+State guarantees as observable behavior, not “add coverage.”
 
 ## Test data
 
 {TEST_DATA}
 
-(Describe fixtures with fixed, realistic values — no random data. Put shared
-fixtures in the project's standard fixture location if reused.)
+Use fixed, realistic, non-sensitive fixtures. Do not use random values, real
+credentials, customer data, or live external responses.
+
+## Files to create
+
+{FILES_TO_CREATE}
+
+## Files to modify
+
+{FILES_TO_MODIFY}
+
+Every path must be repository-relative and inside the workspace. Do not change
+production code or any undeclared test, fixture, config, or documentation file.
+If the tests require a production change, stop and report a separate bugfix ticket.
 
 ## Required cases
 
-Write at least one test in each category:
+Write at least one meaningful test in each applicable category:
 
-1. Normal cases — typical valid input produces the expected output.
-2. Failure cases — invalid input raises the expected error or returns the
-   expected failure result. Assert on the error type/message, not just
-   "it fails".
-3. Edge cases — empty/None inputs, zero and negative values, boundary sizes,
-   duplicates, rounding boundaries — whichever apply to the target module.
+1. Normal — typical valid input produces the exact expected result.
+2. Failure — realistic invalid input produces the expected error type/message or
+   specific failure result.
+3. Edge — empty, boundary, duplicate, zero/negative, rounding, or size cases that
+   apply to the target behavior.
 
-## Test command
+Do not add tautological assertions or tests that merely mirror implementation
+details.
 
-{TEST_COMMAND}
+## Acceptance criteria
 
-Run the new tests first, then the full suite. Paste both outputs in your
-final response.
+{ACCEPTANCE_CRITERIA}
+
+## Verification commands
+
+Run the new or modified tests first:
+
+{RELATED_TEST_COMMAND}
+
+Run the complete established suite last:
+
+{FULL_TEST_COMMAND}
+
+Use only these trusted, offline commands. Include exit codes and redacted output.
+
+## Non-goals
+
+{NON_GOALS}
 
 ## Do not do
 
-- Do not modify any production code. If a test reveals a bug, mark the test
-  as expected-failure with a reason and report the bug — do not fix it here.
-- Do not modify or delete existing tests.
-- Do not add new dependencies beyond the project's established test tooling.
-- Do not call real external APIs; all tests must run offline.
+- Do not modify production code.
+- Do not delete, weaken, skip, or broadly rewrite existing tests.
+- Do not add dependencies beyond the established test tooling.
+- Do not call live APIs, use network access, or require secrets.
 
 {DO_NOT_DO}
 
 ## Final response format
 
-1. New test files and test names
-2. What each test guarantees (one line per test)
-3. Test results (new tests, then full suite)
-4. Bugs discovered but NOT fixed (for a separate bugfix ticket)
-5. Coverage gaps that remain
+{FINAL_RESPONSE_FORMAT}
+
+(Default:
+1. Changed test/fixture files and test names
+2. Guarantee provided by each test
+3. Acceptance criteria status
+4. Related and full-suite results, with exit codes and redacted output
+5. Bugs discovered but not fixed
+6. Remaining coverage gaps)
 ```
 
 ---
 
 ## Result review checklist
 
-- [ ] No production code changed (check the diff outside the test directory)
-- [ ] Normal / failure / edge categories all present
-- [ ] Failure cases assert error type/message, not just failure
-- [ ] Tests pass offline without API keys or network
-- [ ] Discovered bugs → separate bugfix ticket created
+- [ ] Every changed path was declared and production code is untouched
+- [ ] Normal, failure, and applicable edge categories are meaningful
+- [ ] Failure assertions check a specific type/message/result
+- [ ] Fixtures are fixed, realistic, non-sensitive, and deterministic
+- [ ] Tests pass offline without network or secrets
+- [ ] Related verification ran before the full suite
+- [ ] Discovered defects were not silently fixed in the test ticket

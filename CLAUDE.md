@@ -35,8 +35,10 @@ Codex-style implementation models are used for:
 * Keep implementation prompts small and ticket-based. One prompt = one ticket = one goal.
 * Do not produce prompts that ask a model to build an entire product at once.
 * Preserve strong scope control: every generated prompt states what is out of scope, and scope expansion by the implementation model is corrected, not accepted.
-* Generate prompts that are directly pasteable into Codex, Claude Code, or another coding model — no unfilled placeholders in a final prompt.
-* Every implementation prompt must include: scope, files, acceptance criteria, test command, non-goals, and final response format.
+* Generate prompts that are directly pasteable into the selected coding model — no unfilled placeholders or generic preset sentinels in a final prompt.
+* Every implementation-oriented prompt must include: one goal, phase/scope, exact repository-relative files, acceptance criteria, related and full verification commands (or an explicit manual docs check), non-goals, prohibitions, and final response format.
+* At least one create/modify file list must contain a real path; an unused list says `(none)`. Imports, fixtures, docs, moves, and deletions are never implicit exceptions.
+* Split independent QA findings into separate one-goal tickets.
 
 ## Repository structure
 
@@ -46,6 +48,7 @@ Codex-style implementation models are used for:
 * `docs/project-presets/` — project-specific values that fill template variables
 * `docs/rubrics/` — review criteria for judging generated prompts and model output
 * `docs/examples/` — fully filled-in example prompts
+* `docs/ROADMAP.md` — documentation product phases and explicit gates before adding tooling
 
 ## Template philosophy
 
@@ -86,3 +89,4 @@ Generated prompts must be:
 * implementation-oriented
 * explicit about what not to do
 * clear about final response format
+* explicit about trusted commands and repository-relative file boundaries

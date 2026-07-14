@@ -2,6 +2,8 @@
 
 Project preset for a **Python automation tool**: a script or small CLI that automates a repeatable task (file processing, data transformation, report generation, API-to-API glue).
 
+> **Archetype only.** Copy and concretize this preset before use; `(your tool name)` and command sentinels are not paste-ready values.
+
 ## Variable values
 
 | Variable | Value |
@@ -11,7 +13,9 @@ Project preset for a **Python automation tool**: a script or small CLI that auto
 | `{IMPLEMENTATION_MODEL}` | Codex (or equivalent coding model) |
 | `{REVIEW_MODEL}` | Claude Fable / Claude Code |
 | `{TECH_STACK}` | Python, stdlib-first; pytest. Add third-party packages only with justification (e.g. openpyxl for Excel, requests/httpx for APIs). |
-| `{TEST_COMMAND}` | `pytest -v` |
+| `{RELATED_TEST_COMMAND}` | `pytest {exact_test_path} -v` |
+| `{FULL_TEST_COMMAND}` | `pytest -v` |
+| `{DOCS_VALIDATION_COMMAND}` | Manual review unless the concrete project defines a trusted command |
 
 ## Suggested phase roadmap
 
@@ -27,6 +31,15 @@ Project preset for a **Python automation tool**: a script or small CLI that auto
 - A single, clear entry point (`main()` / CLI command) with arguments over hardcoded paths.
 - Destructive operations (moving/deleting/overwriting files, writing to external systems) require an explicit flag; default is dry-run or read-only.
 - Deterministic behavior: same input, same output — no hidden state.
+
+## `{CONSTRAINTS}`
+
+```text
+- Resolve every input/output path under an explicitly approved root; reject traversal and symlink escape.
+- Use atomic writes and refuse overwrite unless the run explicitly opts in.
+- Keep the default mode read-only or dry-run when external state can change.
+- Prefer the standard library; approve and review every added package separately.
+```
 
 ## `{DO_NOT_DO}` — standing prohibitions (adjust per project)
 
