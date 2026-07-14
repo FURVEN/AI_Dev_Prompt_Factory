@@ -11,7 +11,7 @@ Criteria for judging project intake, concrete presets, phase plans, and ticket d
 | Question discipline | At most five questions, each capable of changing scope, safety, data handling, or architecture |
 | Concrete identity | Project name, type, intended users, scale, and model roles are concrete |
 | Phase boundary | Phase 0 has one coherent user outcome, explicit defer list, and observable exit criteria |
-| Preset completeness | Architecture, constraints, commands, prohibitions, risks, and QA additions are present |
+| Preset completeness | Architecture, constraints, commands, prohibitions, risks, QA additions, data classification, trust boundaries, deployment context, controls, and exceptions are present |
 | No fabrication | Unknown commands, paths, dependencies, capabilities, and metrics are not invented |
 | Ready state | `READY` appears only when no unresolved decision can change Phase 0 |
 

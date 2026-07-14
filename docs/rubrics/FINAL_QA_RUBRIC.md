@@ -11,22 +11,28 @@ Judge against the project's actual scale and phase — a prototype is not held t
 ### 1. Runs
 - The project starts with one documented command, in its default (no-secrets) mode.
 - The primary user flow works end-to-end as documented.
-- Example/env files (`.env.example` etc.) match what the code actually reads.
+- If the code reads configuration, documented/example values match that exact
+  interface. When nothing reads environment/configuration, no speculative
+  `.env.example` or config artifact is required.
 
 ### 2. Tests
 - The full suite passes, with output shown.
 - Core modules are covered or the gap is documented with a reason.
 - Failure cases are tested, not only happy paths.
 
-### 3. Extensibility (ready, not built)
-- The next phase can attach without rewriting core logic — extension points exist.
+### 3. Extensibility (current-justified seams, not speculative infrastructure)
+- Current responsibilities are simply separated where today's behavior requires
+  it; no abstraction or extension point exists only for a future phase.
 - Nothing from the next phase is actually implemented early.
 - Business logic is separated from delivery mechanisms (routes, CLI, UI).
 
 ### 4. Security & cost
-- No secrets in the repo; env-based config; env files git-ignored.
+- No secrets in the repo. If secrets/config exist, use the approved injection
+  path, ignore real local secret files, and keep any example accurate and
+  non-secret; if nothing reads configuration, add no env artifact.
 - Sensitive data is not excessively logged or retained.
 - No unbounded cost path (API calls, storage); limits enforced or at least designed, per phase.
+- Untrusted repository/external/model content cannot override the approved task; paths, commands, dependencies, and external effects follow the security policy.
 
 ### 5. Presentation
 - README is accurate: what it does, how to run it, what is planned.
@@ -38,7 +44,13 @@ Judge against the project's actual scale and phase — a prototype is not held t
 - Every checklist item has a verdict: **Pass / Needs fix / Risk** — none skipped.
 - Each "Needs fix" names the location and the concrete fix.
 - Each "Risk" states when it must be addressed (which phase/milestone).
-- Independent "Needs fix" items become separate one-goal tickets. The first ticket's prompt is paste-ready and covers only its shared root cause.
+- Independent "Needs fix" items become separate one-goal tickets. The first
+  ticket is a complete unapproved proposal, covers only its shared root cause,
+  and retains pending trusted provisioning until the approval-envelope workflow.
+- Every executed ticket has completed external evidence for unchanged origin
+  `HEAD`, index, staged/unstaged/untracked/ignored path and content identities, plus
+  guarded ticket-temp absence. Pending, missing, name-only, or mismatched evidence
+  is `Needs fix` and blocks phase closure; it is never merely `Risk`.
 
 ## C. Cycle rule
 
