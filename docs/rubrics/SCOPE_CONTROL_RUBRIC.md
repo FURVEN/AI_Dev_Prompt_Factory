@@ -15,11 +15,12 @@ Criteria for detecting and correcting scope creep — the failure mode this fact
 | Signal | Check |
 |---|---|
 | Extra files | Files changed outside the declared list |
-| Extra dependencies | New packages not required by the ticket |
+| Dependency authority | Any operation outside a dedicated dependency ticket; Add/Update not completed before consumer work; Remove combined with consumer deletion or attempted before consumers are disabled; Lock-only changes manifest intent or unrelated graph state |
 | Extra surface | New endpoints, flags, options, or public APIs the ticket didn't ask for |
 | Future-proofing | Abstractions with exactly one implementation, added "for later" |
 | Phase leakage | Auth/persistence/integration/scaling concerns in a phase that excludes them |
 | Rewrite creep | A bugfix or refactor that restructured beyond its mandate |
+| Protected surface | CI, release/signing config, secrets, `.git`, external paths, or live systems changed without explicit authorization; dependency/lock files changed outside the dedicated dependency ticket |
 
 ## C. Right-sizing questions (for design reviews)
 
@@ -32,7 +33,11 @@ Criteria for detecting and correcting scope creep — the failure mode this fact
 
 1. Do **not** accept out-of-scope work because it looks useful. Accepted creep becomes the new baseline.
 2. Run [../templates/CLAUDE_SCOPE_REDUCTION_PROMPT.md](../templates/CLAUDE_SCOPE_REDUCTION_PROMPT.md) with the concrete artifact pasted in.
-3. Send its corrective prompt to the implementation model as-is.
+3. Treat the corrective prompt as unapproved with pending trusted provisioning.
+   A trusted orchestrator renders a fresh core template only after provisioning;
+   a designated human validates its exact content and the authenticated external
+   record binds revisions, workspace/full SHA, scope, and expiry. Otherwise it is
+   withheld from execution-capable agents.
 4. Re-check the result against section B.
 5. If the same creep recurs, add a standing prohibition to the project preset's `{DO_NOT_DO}` so every future prompt forbids it explicitly.
 
